@@ -1,0 +1,515 @@
+<title>Kämmerei Hasestadt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: Amtliches Haushaltsbuch. Fester Kopf mit Saldo + Ampel, darunter Einnahmen | Ausgaben, darunter Stimmung der Interessengruppen. */
+:root{
+  --bg:#f2f4f3; --paper:#ffffff; --ink:#15201d; --muted:#5a6863; --line:#d6dedb; --soft:#e8eeec;
+  --amt:#0f5c56; --amt-ink:#ffffff; --pflicht:#8a9894; --frei:#0f5c56;
+  --good:#1f8a4c; --warn:#c98a06; --bad:#c23b2b; --good-bg:#e3f3e9; --warn-bg:#fbf1d8; --bad-bg:#f8e2df;
+  --display:"Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body:"Public Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1514; --paper:#18201f; --ink:#e6eeeb; --muted:#9aaaa5; --line:#2c3836; --soft:#212b29;
+  --amt:#3fb3a6; --amt-ink:#08201d; --pflicht:#5d6c68; --frei:#3fb3a6;
+  --good:#4cc77f; --warn:#e7ad2c; --bad:#f06b5a; --good-bg:#16301f; --warn-bg:#33290f; --bad-bg:#3a1d19; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1514; --paper:#18201f; --ink:#e6eeeb; --muted:#9aaaa5; --line:#2c3836; --soft:#212b29;
+  --amt:#3fb3a6; --amt-ink:#08201d; --pflicht:#5d6c68; --frei:#3fb3a6;
+  --good:#4cc77f; --warn:#e7ad2c; --bad:#f06b5a; --good-bg:#16301f; --warn-bg:#33290f; --bad-bg:#3a1d19; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--amt);outline-offset:2px}
+
+/* Kopf */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.top .inner{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding-block:10px}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand small{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.brand b{font-family:var(--display);font-weight:800;font-stretch:90%;font-size:1.25rem}
+.kpis{display:flex;flex-wrap:wrap;gap:8px 20px;margin-left:auto;align-items:center}
+.kpi{display:flex;flex-direction:column}
+.kpi span{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.kpi b{font-family:var(--display);font-weight:800;font-size:1.35rem;font-stretch:85%}
+.ampel{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:.85rem}
+.ampel i{width:12px;height:12px;border-radius:50%;background:currentColor}
+.a-good{background:var(--good-bg);color:var(--good)}.a-warn{background:var(--warn-bg);color:var(--warn)}.a-bad{background:var(--bad-bg);color:var(--bad)}
+
+/* Bilanzbalken */
+.balance{padding-block:14px 4px}
+.bars{display:flex;flex-direction:column;gap:6px}
+.barrow{display:grid;grid-template-columns:86px 1fr 78px;gap:10px;align-items:center;font-size:.82rem}
+.barrow .lbl{color:var(--muted);font-weight:700}
+.track{height:18px;background:var(--soft);border-radius:4px;overflow:hidden;display:flex}
+.track div{height:100%;transition:width .35s}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.78rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+/* Hauptbereich */
+main{padding-block:16px 60px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.panel>header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.panel>header h2{font-size:1.15rem;font-weight:800;font-stretch:92%}
+.panel>header .sum{font-family:var(--display);font-weight:800;font-size:1.1rem}
+.sect{padding:6px 16px 4px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);background:var(--soft);border-bottom:1px solid var(--line)}
+.row{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.row:last-child{border-bottom:0}
+.rh{display:flex;align-items:center;gap:8px}
+.rh .name{font-weight:600;flex:1;min-width:0}
+.rh .val{font-weight:700;white-space:nowrap}
+.q{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-weight:700;font-size:.8rem;flex:none;color:var(--amt)}
+.info{font-size:.88rem;color:var(--muted);background:var(--soft);border-radius:6px;padding:8px 10px}
+.lock{font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.slider{display:flex;align-items:center;gap:10px}
+.slider input{flex:1;min-width:0;accent-color:var(--amt)}
+.slider output{min-width:64px;text-align:right;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:7px 8px;text-align:left;display:flex;flex-direction:column;gap:1px;min-height:52px}
+.seg button small{font-size:.78rem;color:var(--muted);line-height:1.25}
+.seg button b{font-size:.86rem}
+.seg button[aria-pressed="true"]{border-color:var(--amt);background:var(--amt);color:var(--amt-ink)}
+.seg button[aria-pressed="true"] small{color:var(--amt-ink);opacity:.85}
+.pflichtlist .row{flex-direction:row;align-items:center;padding-block:8px}
+.delta{font-size:.76rem;font-weight:700;margin-left:6px}
+.up{color:var(--bad)}.down{color:var(--good)}
+
+/* Interessengruppen */
+.mood{margin-top:18px}
+.moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:14px 16px}
+.m{display:flex;flex-direction:column;gap:5px}
+.m .t{display:flex;justify-content:space-between;font-size:.86rem;font-weight:600}
+.m .track{height:10px}
+
+/* Aktion */
+.actionbar{position:sticky;bottom:0;z-index:4;background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.actionbar .inner{display:flex;gap:10px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.actionbar p{margin:0;flex:1;min-width:200px;font-size:.9rem;color:var(--muted)}
+.btn{border:0;border-radius:8px;padding:11px 18px;font-weight:700;background:var(--amt);color:var(--amt-ink)}
+.btn.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--ink) 45%,transparent);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--paper);border-radius:12px;max-width:620px;width:100%;max-height:100%;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgb(0 0 0/.25)}
+.card .kicker{font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--amt)}
+.card h2{font-size:1.6rem;font-weight:900;font-stretch:88%;line-height:1.1}
+.card p{margin:0}
+.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.ev{border-left:4px solid var(--warn);background:var(--warn-bg);padding:10px 12px;border-radius:0 8px 8px 0}
+.ev b{display:block}
+.news{font-family:var(--display);font-weight:800;font-stretch:80%;font-size:1.25rem;border-top:3px double var(--ink);border-bottom:1px solid var(--ink);padding:8px 0;line-height:1.15}
+.news small{display:block;font-family:var(--body);font-weight:700;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+label{font-weight:600;font-size:.9rem}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:9px 10px}
+textarea{min-height:84px;resize:vertical}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stats div{background:var(--soft);border-radius:8px;padding:10px}
+.stats span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.stats b{font-family:var(--display);font-size:1.4rem;font-weight:800}
+pre{white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:10px;font-size:.82rem;max-height:220px;overflow:auto;margin:0}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap}
+@media (prefers-reduced-motion: reduce){.track div{transition:none}}
+</style>
+
+<div class="top gut">
+  <div class="inner">
+    <div class="brand"><small>Kämmerei · Stadt Hasestadt</small><b id="hYear">Haushalt 2027</b></div>
+    <div class="kpis">
+      <div class="kpi"><span>Saldo</span><b id="hSaldo">–</b></div>
+      <div class="kpi"><span>Schulden</span><b id="hDebt">–</b></div>
+      <div class="ampel" id="hAmpel"><i></i><span>–</span></div>
+    </div>
+  </div>
+</div>
+
+<main class="gut">
+  <div class="inner">
+    <section class="balance" aria-label="Einnahmen und Ausgaben im Vergleich">
+      <div class="bars">
+        <div class="barrow"><span class="lbl">Einnahmen</span><div class="track" id="barIn"></div><b id="barInV"></b></div>
+        <div class="barrow"><span class="lbl">Ausgaben</span><div class="track" id="barOut"></div><b id="barOutV"></b></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--amt)"></i>Einnahmen</span>
+        <span><i style="background:var(--pflicht)"></i>Pflichtaufgaben</span>
+        <span><i style="background:var(--warn)"></i>Freiwillige Aufgaben</span>
+        <span><i style="background:var(--bad)"></i>Ereignisse (einmalig)</span>
+        <span id="freiShare"></span>
+      </div>
+    </section>
+
+    <div class="grid" style="margin-top:14px">
+      <section class="panel" aria-labelledby="tIn">
+        <header><h2 id="tIn">Einnahmen</h2><span class="sum" id="sumIn"></span></header>
+        <div class="sect">Darüber entscheidet der Rat</div>
+        <div id="inLevers"></div>
+        <div class="sect">Steht fest</div>
+        <div id="inFixed" class="pflichtlist"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="tOut">
+        <header><h2 id="tOut">Ausgaben</h2><span class="sum" id="sumOut"></span></header>
+        <div class="sect">Freiwillige Aufgaben – hier entscheidet ihr</div>
+        <div id="outFree"></div>
+        <div class="sect">Pflichtaufgaben – gesetzlich vorgeschrieben</div>
+        <div id="outPflicht" class="pflichtlist"></div>
+      </section>
+    </div>
+
+    <section class="panel mood" aria-labelledby="tMood">
+      <header><h2 id="tMood">Stimmung in der Stadt</h2><span class="sum" id="moodAvg"></span></header>
+      <div class="moods" id="moods"></div>
+    </section>
+  </div>
+</main>
+
+<div class="actionbar gut">
+  <div class="inner">
+    <p id="hint"></p>
+    <button class="btn sec" id="btnEvent">Ereignis ansehen</button>
+    <button class="btn" id="btnDecide">Haushalt beschließen</button>
+  </div>
+</div>
+
+<div class="overlay" id="ov" hidden><div class="card" id="ovCard" role="dialog" aria-modal="true"></div></div>
+
+<script>
+const YEARS=[2027,2028,2029];
+const START_DEBT=100;
+
+/* ---------- Freiwillige Aufgaben ---------- */
+const FREE=[
+ {id:'bad',name:'Hallenbad',opts:[['Schließen',0],['Weiter betreiben',2.4],['Sanieren + Rutsche',4.0]],sq:1,
+  info:'Ein Hallenbad kostet viel mehr, als die Eintrittsgelder einbringen. Schulen und Vereine nutzen es für Schwimmunterricht und Training. Gesetzlich muss eine Stadt kein Bad haben.'},
+ {id:'theater',name:'Stadttheater',opts:[['Zuschuss streichen',0],['Zuschuss kürzen',1.8],['Voller Zuschuss',3.0]],sq:2,
+  info:'Das Theater finanziert sich zum großen Teil aus Zuschüssen der Stadt. Ohne Zuschuss müsste es schließen.'},
+ {id:'bib',name:'Stadtbibliothek',opts:[['Schließen',0],['Grundbetrieb',0.9],['Längere Öffnung + Makerspace',1.4]],sq:1,
+  info:'Ausleihe, Lernplätze, WLAN. Viele Schülerinnen und Schüler lernen dort. Eine freiwillige Aufgabe.'},
+ {id:'jugend',name:'Jugendzentren',opts:[['Keins',0],['Ein Jugendzentrum',0.6],['Drei Jugendzentren',1.5]],sq:1,
+  info:'Offene Treffpunkte für Jugendliche mit Sozialarbeiterinnen und Sozialarbeitern. Freizeitangebote, Beratung, Hausaufgabenhilfe.'},
+ {id:'sport',name:'Sportförderung',opts:[['Keine',0],['Halbiert',0.8],['Wie bisher',1.6]],sq:2,
+  info:'Zuschüsse für Sportvereine und kostenlose Nutzung städtischer Sporthallen und Plätze.'},
+ {id:'bus',name:'Zusatzangebot Bus',opts:[['Kein Zuschuss',0],['Weniger Fahrten',1.2],['Dichter Takt + günstige Tickets',2.5]],sq:2,
+  info:'Die Stadt bezahlt zusätzliche Busfahrten am Abend und am Wochenende sowie günstige Tickets für Schüler und Senioren.'},
+ {id:'rad',name:'Radwege-Ausbau',opts:[['Kein Ausbau',0],['Kleine Verbesserungen',0.8],['Großes Radwegeprogramm',2.0]],sq:1,
+  info:'Neue und breitere Radwege, sichere Kreuzungen, Fahrradstraßen. Gut für Klima und Schulwege.'},
+ {id:'fest',name:'Stadtfeste & Stadtmarketing',opts:[['Keine',0],['Weihnachtsmarkt',0.5],['Großes Stadtfest + Werbung',1.2]],sq:1,
+  info:'Feste und Werbung locken Besucher in die Innenstadt. Davon profitieren Geschäfte und Gastronomie.'},
+ {id:'senioren',name:'Seniorentreffs',opts:[['Schließen',0],['Ein Treff',0.45],['Alle Treffs',0.9]],sq:2,
+  info:'Begegnungsstätten für ältere Menschen: Mittagstisch, Kurse, Beratung, gegen Einsamkeit.'},
+ {id:'gruen',name:'Parks & Stadtbäume',opts:[['Nur das Nötigste',0],['Normale Pflege',0.6],['Mehr Bäume + Klimaschutz',1.5]],sq:1,
+  info:'Pflege von Parks und Spielplätzen, neue Bäume gegen Hitze im Sommer.'}
+];
+
+/* ---------- Stimmung ---------- */
+const GROUPS=[
+ {id:'jug',name:'Jugendliche'},{id:'fam',name:'Familien'},{id:'sen',name:'Seniorinnen & Senioren'},
+ {id:'wir',name:'Wirtschaft & Handel'},{id:'spo',name:'Sportvereine'},{id:'kul',name:'Kulturszene'},{id:'umw',name:'Umwelt & Klima'}
+];
+const W={ // Punkte pro Stufe Abweichung vom bisherigen Stand
+ bad:{jug:10,fam:12,spo:10}, theater:{kul:18,sen:7}, bib:{kul:7,fam:8,jug:5,sen:4},
+ jugend:{jug:16,fam:4}, sport:{spo:16,jug:6}, bus:{sen:10,umw:8,jug:6}, rad:{umw:12,jug:4},
+ fest:{wir:10,kul:6}, senioren:{sen:16}, gruen:{umw:10,fam:5}
+};
+
+/* ---------- Einnahmen-Hebel ---------- */
+const LEVERS=[
+ {id:'gew',name:'Gewerbesteuer',min:340,max:520,step:10,def:400,unit:'%',
+  info:'Unternehmen zahlen Gewerbesteuer auf ihren Gewinn. Die Stadt legt den Hebesatz fest: Je höher, desto mehr zahlen die Firmen. Ist er sehr hoch (über 450 %), ziehen manche Firmen in Nachbarorte. Dann sinken die Einnahmen.'},
+ {id:'grund',name:'Grundsteuer',min:400,max:750,step:25,def:500,unit:'%',
+  info:'Alle Hausbesitzer zahlen Grundsteuer. Vermieter legen sie auf die Miete um. Eine höhere Grundsteuer trifft also alle Haushalte, auch Mieter.'},
+ {id:'hund',name:'Hundesteuer',min:60,max:240,step:10,def:120,unit:' € je Hund',
+  info:'In Hasestadt gibt es etwa 3.300 Hunde. Die Steuer bringt wenig Geld, wird aber viel diskutiert.'},
+ {id:'park',name:'Parkgebühren',kind:'seg',opts:[['Günstig',1.0],['Normal',2.0],['Teuer',3.0]],def:1,
+  info:'Höhere Parkgebühren bringen Geld und weniger Autos in die Innenstadt. Der Handel fürchtet, dass Kundschaft ausbleibt.'}
+];
+
+/* ---------- Ereignisse ---------- */
+const EVENTS={
+ 0:{title:'Turnhallendach undicht',text:'Es regnet in die Sporthalle der Gesamtschule. Als Schulträger muss die Stadt das Dach reparieren. Kosten: 1,5 Mio. €, einmalig.',
+    extra:[['Reparatur Turnhallendach',1.5]]},
+ 1:{title:'Großer Arbeitgeber in der Krise',text:'Der größte Betrieb der Stadt baut Stellen ab. Die Gewerbesteuer bricht um 12 % ein. Mehr Menschen brauchen Unterstützung: Die Sozialausgaben steigen um 1 Mio. €.',
+    extra:[]},
+ 2:{title:'Tarifabschluss, Feuerwehr und Fördergeld',text:'Die Beschäftigten der Stadt bekommen mehr Lohn (+2 Mio. €). Die Feuerwehr braucht ein neues Löschfahrzeug (0,7 Mio. €, einmalig). Gute Nachricht: Das Land zahlt die Hälfte eines großen Radwegeprogramms.',
+    extra:[['Neues Löschfahrzeug',0.7]]}
+};
+
+/* ---------- Zustand ---------- */
+function fresh(){return{year:0,debt:START_DEBT,team:'',
+  free:Object.fromEntries(FREE.map(f=>[f.id,f.sq])),
+  lev:{gew:400,grund:500,hund:120,park:1},sold:false,soldYear:-1,
+  seen:false,history:[],done:false}}
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem('hasestadt'));if(s&&s.free)S=Object.assign(fresh(),s)}catch(e){}
+function save(){try{localStorage.setItem('hasestadt',JSON.stringify(S))}catch(e){}}
+
+const fmt=(v,d=1)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mio=v=>fmt(v)+' Mio. €';
+const sgn=v=>(v>=0?'+':'−')+fmt(Math.abs(v))+' Mio. €';
+
+/* ---------- Berechnung ---------- */
+function calc(st=S){
+  const y=st.year;
+  const gewMult=[1,0.88,0.95][y];
+  const L=st.lev;
+  let gewBase=26*gewMult*(L.gew/400);
+  if(L.gew>450)gewBase*=1-((L.gew-450)/10)*0.025;
+  const income=[
+    ['Gewerbesteuer',gewBase,'lev'],
+    ['Grundsteuer',13*(L.grund/500),'lev'],
+    ['Hundesteuer',3300*L.hund/1e6,'lev'],
+    ['Parkgebühren',LEVERS[3].opts[L.park][1],'lev'],
+    ['Anteil an der Einkommensteuer',40*Math.pow(1.02,y),'fix','Die Stadt bekommt einen festen Anteil der Einkommensteuer, die ihre Einwohner zahlen. Darauf hat der Rat keinen Einfluss.'],
+    ['Schlüsselzuweisungen vom Land',54*Math.pow(1.01,y),'fix','Geld vom Land Niedersachsen. Damit werden Unterschiede zwischen reichen und armen Gemeinden ausgeglichen.'],
+    ['Gebühren für Müll und Abwasser',30,'fix','Die Bürger zahlen Gebühren, die genau die Kosten für Müllabfuhr und Abwasser decken. Gewinn darf die Stadt damit nicht machen.'],
+    ['Sonstige Einnahmen',9,'fix','Mieten, Bußgelder, Eintrittsgelder und Ähnliches.']
+  ];
+  if(st.sold&&st.soldYear===y)income.push(['Verkauf Grundstück (einmalig)',4,'fix','Ein städtisches Grundstück wird an einen Investor verkauft. Das Geld gibt es nur einmal.']);
+  const zins=st.debt*0.03;
+  const pflicht=[
+    ['Personal & Verwaltung',38*Math.pow(1.03,y)+(y>=2?2:0),'Bürgerbüro, Standesamt, Bauamt, Ordnungsamt: Ohne Verwaltung keine Stadt.'],
+    ['Sozialleistungen & Jugendhilfe',46*Math.pow(1.04,y)+(y>=1?1:0),'Grundsicherung, Hilfe für Familien in Not, Wohngeld-Anteile. Steht im Gesetz, die Stadt muss zahlen.'],
+    ['Kitas',22*Math.pow(1.03,y),'Jedes Kind ab einem Jahr hat einen Rechtsanspruch auf einen Betreuungsplatz.'],
+    ['Schulgebäude',14,'Die Stadt ist Schulträger: Gebäude, Hausmeister, Reinigung, Ausstattung. Die Lehrkräfte bezahlt das Land.'],
+    ['Feuerwehr',6,'Brandschutz ist Pflicht jeder Gemeinde.'],
+    ['Müllabfuhr & Abwasser',30,'Wird über Gebühren bezahlt (siehe Einnahmen).'],
+    ['Straßen & Brücken',7,'Unterhalt und Reparatur der städtischen Straßen.'],
+    ['Zinsen für Schulden',zins,'3 % Zinsen auf die Schulden der Stadt. Mehr Schulden heißt: mehr Zinsen in den nächsten Jahren.']
+  ];
+  const events=(EVENTS[y].extra||[]);
+  let freeCost=0;const freeItems=FREE.map(f=>{let c=f.opts[st.free[f.id]][1];if(f.id==='rad'&&y===2&&st.free.rad===2)c=1.0;freeCost+=c;return[f.name,c]});
+  const inSum=income.reduce((a,b)=>a+b[1],0);
+  const pfSum=pflicht.reduce((a,b)=>a+b[1],0);
+  const evSum=events.reduce((a,b)=>a+b[1],0);
+  const outSum=pfSum+freeCost+evSum;
+  return{income,pflicht,events,freeItems,inSum,pfSum,evSum,freeCost,outSum,saldo:inSum-outSum};
+}
+function moods(st=S){
+  const m=Object.fromEntries(GROUPS.map(g=>[g.id,60]));
+  FREE.forEach(f=>{const d=st.free[f.id]-f.sq;const w=W[f.id];for(const g in w)m[g]+=w[g]*d});
+  const L=st.lev;
+  m.wir-=(L.gew-400)/10*3; m.fam-=(L.grund-500)/25*2.5; m.sen-=(L.grund-500)/25*2.5; m.wir-=(L.grund-500)/25*1;
+  m.fam-=(L.hund-120)/20*1;m.sen-=(L.hund-120)/20*1;
+  m.wir-=(L.park-1)*12; m.umw+=(L.park-1)*8;
+  if(st.sold){m.umw-=12;m.fam-=5;m.wir+=6}
+  for(const k in m)m[k]=Math.max(0,Math.min(100,Math.round(m[k])));
+  return m;
+}
+function ampel(saldo){
+  if(saldo>=-0.05)return{c:'good',t:'Genehmigt',d:'Der Haushalt ist ausgeglichen. Die Kommunalaufsicht genehmigt ihn.'};
+  if(saldo>=-3)return{c:'warn',t:'Nur mit Auflagen',d:'Kleines Defizit. Die Kommunalaufsicht genehmigt nur mit einem Sparplan. Das Defizit wird zu neuen Schulden.'};
+  return{c:'bad',t:'Nicht genehmigt',d:'Das Defizit ist zu groß. Die Kommunalaufsicht lehnt den Haushalt ab. Ihr müsst nachbessern.'};
+}
+
+/* ---------- Rendern ---------- */
+const $=id=>document.getElementById(id);
+function infoBtn(txt){const b=document.createElement('button');b.className='q';b.textContent='?';b.setAttribute('aria-label','Erklärung');
+  b.onclick=()=>{const box=b.closest('.row').querySelector('.info');box.hidden=!box.hidden;b.setAttribute('aria-expanded',!box.hidden)};return b}
+function rowEl(name,val,info,extraHTML=''){
+  const r=document.createElement('div');r.className='row';
+  r.innerHTML=`<div class="rh"><span class="name"></span>${extraHTML}<span class="val"></span></div><div class="info" hidden></div>`;
+  r.querySelector('.name').textContent=name;r.querySelector('.val').textContent=val;
+  if(info){r.querySelector('.rh').insertBefore(infoBtn(),r.querySelector('.name').nextSibling);r.querySelector('.info').textContent=info}
+  return r;
+}
+
+function buildLevers(){
+  const box=$('inLevers');box.innerHTML='';
+  LEVERS.forEach(l=>{
+    const r=rowEl(l.name,'',l.info);r.dataset.lev=l.id;
+    if(l.kind==='seg'){
+      const seg=document.createElement('div');seg.className='seg';
+      l.opts.forEach((o,i)=>{const b=document.createElement('button');b.innerHTML=`<b>${o[0]}</b><small>${mio(o[1])}</small>`;
+        b.onclick=()=>{S.lev[l.id]=i;update()};seg.appendChild(b)});
+      r.appendChild(seg);
+    }else{
+      const s=document.createElement('div');s.className='slider';
+      s.innerHTML=`<input type="range" id="lev-${l.id}" min="${l.min}" max="${l.max}" step="${l.step}" aria-label="${l.name} Hebesatz"><output></output>`;
+      s.querySelector('input').oninput=e=>{S.lev[l.id]=+e.target.value;update()};
+      r.appendChild(s);
+    }
+    box.appendChild(r);
+  });
+}
+function buildFree(){
+  const box=$('outFree');box.innerHTML='';
+  FREE.forEach(f=>{
+    const r=rowEl(f.name,'',f.info);r.dataset.free=f.id;
+    const seg=document.createElement('div');seg.className='seg';
+    f.opts.forEach((o,i)=>{const b=document.createElement('button');b.innerHTML=`<b>${o[0]}</b><small>${mio(o[1])}${i===f.sq?' · bisher':''}</small>`;
+      b.onclick=()=>{S.free[f.id]=i;update()};seg.appendChild(b)});
+    r.appendChild(seg);box.appendChild(r);
+  });
+}
+
+function update(){
+  const c=calc(), m=moods(), a=ampel(c.saldo);
+  $('hYear').textContent='Haushalt '+YEARS[S.year];
+  $('hSaldo').textContent=sgn(c.saldo);$('hSaldo').style.color=c.saldo>=-0.05?'var(--good)':'var(--bad)';
+  $('hDebt').textContent=mio(S.debt);
+  const am=$('hAmpel');am.className='ampel a-'+a.c;am.querySelector('span').textContent=a.t;
+  // Balken
+  const max=Math.max(c.inSum,c.outSum);
+  $('barIn').innerHTML=`<div style="width:${c.inSum/max*100}%;background:var(--amt)"></div>`;
+  $('barOut').innerHTML=`<div style="width:${c.pfSum/max*100}%;background:var(--pflicht)"></div><div style="width:${c.freeCost/max*100}%;background:var(--warn)"></div><div style="width:${c.evSum/max*100}%;background:var(--bad)"></div>`;
+  $('barInV').textContent=fmt(c.inSum,0)+' Mio.';$('barOutV').textContent=fmt(c.outSum,0)+' Mio.';
+  $('freiShare').textContent=`Freiwillige Aufgaben: ${fmt(c.freeCost/c.outSum*100)} % der Ausgaben`;
+  $('sumIn').textContent=mio(c.inSum);$('sumOut').textContent=mio(c.outSum);
+  // Hebel
+  LEVERS.forEach(l=>{const r=document.querySelector(`[data-lev="${l.id}"]`);const v=c.income.find(x=>x[0]===l.name);
+    r.querySelector('.val').textContent=mio(v?v[1]:0);
+    if(l.kind==='seg')r.querySelectorAll('.seg button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.lev[l.id]));
+    else{const inp=r.querySelector('input');inp.value=S.lev[l.id];r.querySelector('output').textContent=S.lev[l.id]+l.unit}});
+  // fixe Einnahmen
+  const fx=$('inFixed');fx.innerHTML='';
+  c.income.filter(x=>x[2]==='fix').forEach(x=>fx.appendChild(rowEl(x[0],mio(x[1]),x[3])));
+  const sell=document.createElement('div');sell.className='row';
+  sell.innerHTML=`<div class="rh"><span class="name">Grundstück verkaufen?</span><span class="val"></span></div><div class="info" hidden>Die Stadt kann eine Wiese am Stadtrand an einen Investor verkaufen, der dort Wohnungen baut. Das bringt einmalig 4 Mio. €, geht aber nur ein einziges Mal. Die Grünfläche ist dann weg.</div>`;
+  sell.querySelector('.rh').insertBefore(infoBtn(),sell.querySelector('.val'));
+  const sb=document.createElement('button');sb.className='btn sec';sb.style.padding='6px 12px';
+  if(S.sold&&S.soldYear!==S.year){sb.disabled=true;sb.textContent='Schon verkauft ('+YEARS[S.soldYear]+')'}
+  else{sb.textContent=S.sold?'Verkauf zurücknehmen':'Verkaufen (+4 Mio. €)';sb.onclick=()=>{if(S.sold){S.sold=false;S.soldYear=-1}else{S.sold=true;S.soldYear=S.year}update()}}
+  sell.querySelector('.val').appendChild(sb);fx.appendChild(sell);
+  // freiwillige
+  FREE.forEach(f=>{const r=document.querySelector(`[data-free="${f.id}"]`);const cost=c.freeItems.find(x=>x[0]===f.name)[1];
+    r.querySelector('.val').textContent=mio(cost);r.querySelectorAll('.seg button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.free[f.id]))});
+  // Pflicht
+  const pf=$('outPflicht');pf.innerHTML='';
+  c.events.forEach(e=>{const r=rowEl(e[0],mio(e[1]),'Einmalige Ausgabe durch das Ereignis dieses Jahres. Muss bezahlt werden.');r.querySelector('.name').style.color='var(--bad)';pf.appendChild(r)});
+  const prev=S.year>0?calc(Object.assign({},S,{year:S.year-1})):null;
+  c.pflicht.forEach((p,i)=>{let ex='';if(prev){const d=p[1]-prev.pflicht[i][1];if(Math.abs(d)>=0.05)ex=`<span class="delta ${d>0?'up':'down'}">${d>0?'+':'−'}${fmt(Math.abs(d))}</span>`}
+    pf.appendChild(rowEl(p[0],mio(p[1]),p[2],'<span class="lock">Pflicht</span>'+ex))});
+  // Stimmung
+  const mb=$('moods');mb.innerHTML='';let sum=0;
+  GROUPS.forEach(g=>{const v=m[g.id];sum+=v;const col=v>=55?'var(--good)':v>=35?'var(--warn)':'var(--bad)';
+    const d=document.createElement('div');d.className='m';d.innerHTML=`<div class="t"><span>${g.name}</span><span>${v}</span></div><div class="track"><div style="width:${v}%;background:${col}"></div></div>`;mb.appendChild(d)});
+  $('moodAvg').textContent='Ø '+Math.round(sum/GROUPS.length)+' / 100';
+  // Aktion
+  $('hint').textContent=a.d;
+  $('btnDecide').disabled=a.c==='bad';
+  $('btnDecide').textContent=S.year<2?'Haushalt '+YEARS[S.year]+' beschließen':'Letzten Haushalt beschließen';
+  save();
+}
+
+/* ---------- Overlays ---------- */
+function show(html,after){const o=$('ov'),c=$('ovCard');c.innerHTML=html;o.hidden=false;const f=c.querySelector('button,input,textarea');if(f)f.focus();if(after)after(c)}
+function hide(){$('ov').hidden=true}
+
+function intro(){
+  show(`<div class="kicker">Planspiel Kommunalpolitik</div>
+  <h2>Ihr seid der Finanzausschuss von Hasestadt</h2>
+  <p>Hasestadt hat 60.000 Einwohnerinnen und Einwohner und einen Haushalt von rund 180 Millionen Euro. Ihr stellt den Haushalt für drei Jahre auf: 2027, 2028 und 2029.</p>
+  <ul>
+   <li><b>Regel 1:</b> Die Kommunalaufsicht genehmigt den Haushalt nur, wenn das Defizit höchstens 3 Mio. € beträgt. Jedes Defizit wird zu neuen Schulden.</li>
+   <li><b>Regel 2:</b> Pflichtaufgaben könnt ihr nicht kürzen. Ihr entscheidet nur über die freiwilligen Aufgaben und einige Steuern.</li>
+   <li><b>Regel 3:</b> Jede Entscheidung macht jemanden froh und jemand anderen wütend. Achtet auf die Stimmung in der Stadt.</li>
+  </ul>
+  <p>Tippt auf <b>?</b>, um zu erfahren, was ein Posten bedeutet.</p>
+  <label for="team">Name eurer Gruppe</label><input type="text" id="team" placeholder="z. B. Gruppe 3: Lea, Ben, Mira" value="">
+  <button class="btn" id="go">Los geht's: Haushalt 2027</button>`,c=>{
+    c.querySelector('#team').value=S.team||'';
+    c.querySelector('#go').onclick=()=>{S.team=c.querySelector('#team').value.trim();save();showEvent()}});
+}
+function showEvent(){
+  const e=EVENTS[S.year];
+  show(`<div class="kicker">Haushaltsjahr ${YEARS[S.year]} · Ereignis</div><h2>${e.title}</h2><div class="ev"><b>Was passiert</b>${e.text}</div>
+  ${S.year===0?'<p>Achtung: Schon ohne dieses Ereignis gibt Hasestadt mehr aus, als sie einnimmt. Schaut euch den Saldo oben an.</p>':'<p>Die Pflichtausgaben sind gegenüber dem Vorjahr gestiegen. Die Änderungen seht ihr bei den Pflichtaufgaben rot markiert.</p>'}
+  <button class="btn" id="ok">Zum Haushaltsplan</button>`,c=>c.querySelector('#ok').onclick=()=>{S.seen=true;save();hide()});
+}
+function headline(prevFree,st){
+  const names={bad:['Hallenbad schließt – Schwimmvereine empört','Hallenbad wird zum Erlebnisbad'],theater:['Aus für das Stadttheater','Theater bekommt vollen Zuschuss'],
+   bib:['Stadtbibliothek macht dicht','Bibliothek öffnet länger und bekommt Makerspace'],jugend:['Kein Jugendzentrum mehr – „Wo sollen wir hin?“','Drei Jugendzentren für Hasestadt'],
+   sport:['Vereine verlieren Sportförderung','Sportförderung bleibt'],bus:['Abendbusse gestrichen','Mehr Busse, günstigere Tickets'],rad:['Radwegeausbau gestoppt','Großes Radwegeprogramm beschlossen'],
+   fest:['Kein Weihnachtsmarkt in diesem Jahr','Großes Stadtfest geplant'],senioren:['Seniorentreffs geschlossen','Alle Seniorentreffs bleiben'],gruen:['Parks verwildern','Hunderte neue Stadtbäume']};
+  let best=null,bd=0;FREE.forEach(f=>{const d=st.free[f.id]-prevFree[f.id];if(Math.abs(d)>Math.abs(bd)||(Math.abs(d)===Math.abs(bd)&&d<0&&bd>0)){bd=d;best=f.id}});
+  if(best&&bd!==0)return bd<0?names[best][0]:names[best][1];
+  if(st.lev.grund>500)return'Grundsteuer steigt – Mieter zahlen mehr';
+  if(st.lev.gew>420)return'Stadt erhöht Gewerbesteuer – Firmen murren';
+  return'Rat beschließt Haushalt ohne große Überraschungen';
+}
+function decide(){
+  const c=calc(),a=ampel(c.saldo);
+  show(`<div class="kicker">Beschluss ${YEARS[S.year]}</div><h2>Begründet euren Haushalt</h2>
+  <p>Saldo: <b>${sgn(c.saldo)}</b> · Kommunalaufsicht: <b>${a.t}</b></p>
+  <label for="why">Warum habt ihr so entschieden? Was war euch am wichtigsten? (2–3 Sätze)</label>
+  <textarea id="why"></textarea>
+  <div class="row-btns"><button class="btn" id="yes">Beschließen</button><button class="btn sec" id="no">Zurück</button></div>`,cd=>{
+    cd.querySelector('#no').onclick=hide;
+    cd.querySelector('#yes').onclick=()=>{
+      const why=cd.querySelector('#why').value.trim();
+      const prevFree=S.history.length?S.history[S.history.length-1].free:Object.fromEntries(FREE.map(f=>[f.id,f.sq]));
+      const m=moods();
+      const rec={year:YEARS[S.year],saldo:c.saldo,inSum:c.inSum,outSum:c.outSum,freeCost:c.freeCost,share:c.freeCost/c.outSum*100,free:{...S.free},lev:{...S.lev},sold:S.sold&&S.soldYear===S.year,moods:m,why,news:headline(prevFree,S)};
+      S.history.push(rec);
+      const newDebt=c.saldo<0?-c.saldo:0;S.debt+=newDebt;
+      const worst=GROUPS.slice().sort((x,y)=>m[x.id]-m[y.id])[0];
+      show(`<div class="kicker">Hasestädter Zeitung · ${YEARS[S.year]}</div>
+      <div class="news"><small>Aus dem Rathaus</small>${rec.news}</div>
+      <p>${newDebt>0?`Der Haushalt hat ein Defizit von ${mio(newDebt)}. Die Schulden steigen auf <b>${mio(S.debt)}</b>. Das bedeutet höhere Zinsen in den nächsten Jahren.`:`Der Haushalt ist ausgeglichen${c.saldo>0.05?` und hat sogar einen Überschuss von ${mio(c.saldo)}, damit werden Schulden getilgt`:''}.`}</p>
+      <p>Am unzufriedensten: <b>${worst.name}</b> (${m[worst.id]} / 100).</p>
+      <button class="btn" id="next">${S.year<2?'Weiter zum Jahr '+YEARS[S.year+1]:'Zur Abschlussbilanz'}</button>`,cc=>{
+        if(c.saldo>0.05)S.debt=Math.max(0,S.debt-c.saldo);
+        cc.querySelector('#next').onclick=()=>{
+          if(S.year<2){S.year++;S.seen=false;S.sold=S.sold&&S.soldYear>=0;save();update();showEvent()}
+          else{S.done=true;save();final()}
+        }});
+      save();
+    }});
+}
+function protocol(){
+  let t=`HAUSHALTSPROTOKOLL HASESTADT\nGruppe: ${S.team||'(ohne Namen)'}\n\n`;
+  S.history.forEach(h=>{
+    t+=`=== Haushalt ${h.year} ===\nSaldo: ${sgn(h.saldo)} | Anteil freiwillige Aufgaben: ${fmt(h.share)} %\n`;
+    t+='Freiwillige Aufgaben: '+FREE.map(f=>`${f.name}: ${f.opts[h.free[f.id]][0]}`).join('; ')+'\n';
+    t+=`Steuern: Gewerbesteuer ${h.lev.gew} %, Grundsteuer ${h.lev.grund} %, Hundesteuer ${h.lev.hund} €, Parkgebühren ${LEVERS[3].opts[h.lev.park][0]}${h.sold?', Grundstück verkauft':''}\n`;
+    t+='Stimmung: '+GROUPS.map(g=>`${g.name} ${h.moods[g.id]}`).join(', ')+'\n';
+    t+=`Schlagzeile: ${h.news}\nBegründung: ${h.why||'–'}\n\n`;
+  });
+  t+=`Schulden: Start ${mio(START_DEBT)} → Ende ${mio(S.debt)}\n`;
+  return t;
+}
+function final(){
+  const last=S.history[S.history.length-1];const m=last.moods;
+  const avg=Math.round(GROUPS.reduce((a,g)=>a+m[g.id],0)/GROUPS.length);
+  const shares=S.history.map(h=>fmt(h.share)+' %').join(' → ');
+  show(`<div class="kicker">Abschlussbilanz 2027–2029</div><h2>So habt ihr Hasestadt regiert</h2>
+  <div class="stats">
+    <div><span>Schulden</span><b>${fmt(START_DEBT,0)} → ${fmt(S.debt,1)}</b></div>
+    <div><span>Ø Stimmung</span><b>${avg} / 100</b></div>
+    <div><span>Freiwillige Aufgaben</span><b style="font-size:1.05rem">${shares}</b></div>
+  </div>
+  <p><b>Aufgaben für eure Gruppe</b></p>
+  <ul>
+    <li>Wie viel Prozent der Ausgaben konntet ihr wirklich selbst bestimmen? Erklärt, warum es so wenig ist.</li>
+    <li>Welche Gruppe in der Stadt war am Ende am unzufriedensten? Erklärt, warum ihr das in Kauf genommen habt.</li>
+    <li>Nehmt Stellung: Sollte eine Stadt neue Schulden machen, um ein Hallenbad oder ein Jugendzentrum zu erhalten?</li>
+  </ul>
+  <label>Euer Protokoll (zum Kopieren und Abgeben in IServ)</label>
+  <pre id="proto"></pre>
+  <div class="row-btns"><button class="btn" id="copy">Protokoll kopieren</button><button class="btn sec" id="again">Neues Spiel</button></div>
+  <p id="copied" style="font-size:.85rem;color:var(--muted)"></p>`,c=>{
+    c.querySelector('#proto').textContent=protocol();
+    c.querySelector('#copy').onclick=async()=>{const txt=protocol();try{await navigator.clipboard.writeText(txt);c.querySelector('#copied').textContent='Kopiert. In IServ einfügen.'}
+      catch(e){const r=document.createRange();r.selectNodeContents(c.querySelector('#proto'));const s=getSelection();s.removeAllRanges();s.addRange(r);c.querySelector('#copied').textContent='Text ist markiert. Jetzt kopieren.'}};
+    c.querySelector('#again').onclick=()=>{
+      if(c.dataset.sure){S=fresh();save();buildLevers();buildFree();update();intro()}
+      else{c.dataset.sure=1;c.querySelector('#again').textContent='Wirklich neu starten? Nochmal tippen'}};
+  });
+}
+
+$('btnEvent').onclick=showEvent;
+$('btnDecide').onclick=decide;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden&&S.team!==undefined&&S.history.length<3&&S.seen)hide()});
+buildLevers();buildFree();update();
+if(S.done)final(); else if(!S.team&&!S.seen&&S.history.length===0)intro(); else if(!S.seen)showEvent();
+</script>
