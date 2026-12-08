@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lena &amp; Lukas – Die Lohnlücke</title>
+<meta name="claude:search" content="Ein Lebenslauf-Planspiel zum Gender Pay Gap für Politik-Wirtschaft: Man spielt Lena aus Hasestadt durch Berufsstart, Kind, Kita, Beförderung und Pflege, während ihr Kollege Lukas mit gleichem Abschluss nebenher mitläuft. Danach zerlegt das Spiel die Lücke in ihre Ursachen, und in einer Kommission ändert man Steuern, Elterngeld, Kita und Transparenz, um Lena ein zweites Leben zu geben. Klare Karten, eine wachsende Einkommens-Schere als Grafik und ein Abschlussblatt.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ernst, nah, ohne Zeigefinger – wie ein Lohnzettel, der eine Geschichte erzählt.
+   IDEA: zwei Gehaltsabrechnungen nebeneinander, die mit jedem Lebensjahr weiter auseinanderlaufen.
+   PICTURE: die „Schere“ – Lebenseinkommen von Lena und Lukas als zwei Linien, die sich öffnen.
+   COLOUR and TYPE: Papierweiß, Tinte, Lena = Petrol, Lukas = Schiefer, Lücke = Signalrot; IBM Plex Sans, Ziffern tabellarisch.
+   LAYOUT: schmale Lesespalte, oben die Vergleichsleiste, darunter Szene, Entscheidung, Warum-Karte. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f2,#0f1214);--card:light-dark(#ffffff,#171b1e);--ink:light-dark(#14181b,#e9ecee);--sub:light-dark(#5b6369,#9aa3aa);--line:light-dark(#dfe2e0,#2a3034);
+--lena:light-dark(#0b6e6e,#3cc4c0);--lukas:light-dark(#4a5566,#a3afc2);--gap:light-dark(#d1293d,#ff6b7a);--soft:light-dark(#eef4f3,#14211f);--warn:light-dark(#fff4e0,#2a2112);--warnI:light-dark(#8a5300,#ffc56b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0 0 .4em}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:19px}
+p{margin:.4em 0 .8em}.sub{color:var(--sub)}.small{font-size:14px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+.btn{font:inherit;font-weight:600;border-radius:10px;padding:11px 18px;min-height:44px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.solid{background:var(--ink);color:var(--bg)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--lena);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lena{color:var(--lena)}.lukas{color:var(--lukas)}.gapc{color:var(--gap)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.acts{display:flex;gap:6px;padding:8px max(4vw,14px);max-width:980px;margin:0 auto;font-size:14px;flex-wrap:wrap}
+.acts span{padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--sub)}
+.acts span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.acts span.done{color:var(--ink)}
+.cmp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:6px max(4vw,14px) 10px;max-width:980px;margin:0 auto}
+.m{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.m b{display:block;font-size:12.5px;font-weight:500;color:var(--sub)}
+.m .v{display:flex;justify-content:space-between;gap:2px 6px;font-size:15px;white-space:nowrap;flex-wrap:wrap}
+.m .g{font-size:13px;color:var(--gap);font-weight:600}
+@media(max-width:700px){.cmp{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:8px}.m{padding:5px 8px}.m .v{font-size:14px}.m b{font-size:12px}}
+@media(max-width:600px){.acts{flex-wrap:nowrap;overflow-x:auto;padding-block:6px}.acts span{flex:none}.acts span:not(.on):not(:last-child){display:none}}
+</style>
+<header class="top" id="top" hidden>
+  <div class="acts" id="acts"></div>
+  <div class="cmp" id="cmp"></div>
+</header>
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center;padding:36px 0 8px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.jobs{grid-template-columns:minmax(0,1fr)}}
+.opt{display:block;text-align:left;font:inherit;color:inherit;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.opt[aria-pressed=true]{border-color:var(--lena);box-shadow:inset 0 0 0 1.5px var(--lena);background:var(--soft)}
+.opt[disabled]{opacity:.5;cursor:not-allowed}
+.opt .t{font-weight:600;display:block}.opt .d{font-size:14px;color:var(--sub);display:block;margin-top:2px}
+.pv{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;margin-top:6px}
+.pv span{white-space:nowrap}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--warn);color:var(--warnI)}
+input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+</style>
+<main class="wrap" id="app"><p class="sub" style="padding-top:40px">Lädt …</p></main>
+<style>
+.scene{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:820px){.scene{grid-template-columns:minmax(0,1fr)}}
+.when{font-size:14px;color:var(--sub);font-weight:600}
+.chat{display:grid;gap:8px;margin:10px 0}
+.bub{max-width:88%;padding:9px 13px;border-radius:14px;font-size:15px;background:var(--soft);border:1px solid var(--line)}
+.bub b{display:block;font-size:12.5px;color:var(--sub)}
+.bub.r{justify-self:end;background:var(--card)}
+.why{border-left:4px solid var(--gap);background:var(--card)}
+.why h3{color:var(--gap)}
+.why .src{font-size:13px;color:var(--sub)}
+.side .card{margin-top:0}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 2px}.meter i{display:block;height:100%;background:var(--ink)}
+.meter.hot i{background:var(--gap)}
+.opts{display:grid;gap:10px;margin:12px 0}
+.res{border:1.5px solid var(--lena)}
+.bars{display:grid;gap:8px;margin:10px 0}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14.5px}
+.bar .tr{height:16px;background:var(--line);border-radius:4px;overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--gap)}
+.bar .n{text-align:right;white-space:nowrap}
+@media(max-width:560px){.bar{grid-template-columns:minmax(0,1fr) 6.5em}.bar .tr{grid-column:1/-1;grid-row:2}}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
+.lev{display:grid;gap:6px;margin:10px 0}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px}
+.seg button{font:inherit;font-size:14.5px;text-align:left;padding:9px 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{border-color:var(--lena);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--lena)}
+.seg small{display:block;color:var(--sub)}
+.grp{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14.5px}
+.grp .tr{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.grp .tr i{display:block;height:100%;background:var(--lukas)}
+.big{font-size:clamp(30px,5vw,44px);font-weight:700;line-height:1.05}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+.judge{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.judge .seg{grid-template-columns:repeat(3,auto)}
+.judge .seg button{padding:7px 10px;font-size:14px}
+@media(max-width:600px){.judge{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:13.5px;color:var(--sub)}
+.lh{display:flex;align-items:center;gap:8px}.lh>b{flex:1}
+.qb{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--lena);background:transparent;color:var(--lena);font:inherit;font-weight:700;cursor:pointer}
+.qb[aria-expanded=true]{background:var(--lena);color:var(--card)}
+.qi{background:var(--soft);border-radius:10px;padding:10px 14px;margin:4px 0 6px;font-size:15px}.qi ul{margin:6px 0 0;padding-left:18px}.qi li{margin:4px 0}
+</style>
+<script>
+/* ===== Lohnlücke – Rechenmodell (ohne DOM) =====
+   Alle Beträge in heutigen Euro (Stand 2026), ohne Inflation. Vereinfachtes Modell. */
+const K = {
+  RW: 42.52,          // aktueller Rentenwert ab 1.7.2026
+  DE: 51944,          // Durchschnittsentgelt 2026 (vorläufig)
+  KG: 259,            // Kindergeld 2026 pro Monat
+  BBG_RV: 101400, BBG_KV: 69750,
+  TAG: 39             // Vollzeit-Wochenstunden
+};
+
+const JOBS = {
+  ing:  { name: "Ingenieurin", male: "Ingenieur", sector: "Industrie (Maschinenbau)", tarif: false, start: 25, base: 4300, g1: .03,  g2: .01,
+          p1: { t: "Projektleitung", f: 1.07 }, p2: { t: "Teamleitung", f: 1.15 }, p3: { t: "Abteilungsleitung", f: 1.06 }, rueck: true },
+  buero:{ name: "Kauffrau für Büromanagement", male: "Kaufmann für Büromanagement", sector: "Mittelständischer Betrieb", tarif: false, start: 21, base: 3000, g1: .016, g2: .005,
+          p1: { t: "Teamkoordination", f: 1.05 }, p2: { t: "Teamleitung Office", f: 1.12 }, p3: { t: "Bereichsleitung Verwaltung", f: 1.08 }, rueck: false },
+  pflege:{ name: "Pflegefachkraft", male: "Pflegefachkraft", sector: "Städtisches Klinikum (TVöD-P)", tarif: true, start: 21, base: 3800, g1: .013, g2: .002,
+          p1: { t: "Praxisanleitung", f: 1.04 }, p2: { t: "Stationsleitung", f: 1.16 }, p3: { t: "Pflegedienstleitung", f: 1.10 }, rueck: true },
+  erz:  { name: "Erzieherin", male: "Erzieher", sector: "Städtische Kita (TVöD-SuE)", tarif: true, start: 22, base: 3800, g1: .017, g2: .002,
+          p1: { t: "stellv. Gruppenleitung", f: 1.04 }, p2: { t: "Kita-Leitung", f: 1.18 }, p3: { t: "Fachberatung Träger", f: 1.06 }, rueck: true }
+};
+
+/* ---------- Politik (Akt 3) ---------- */
+const POL0 = { split: "voll", stkl: "wahl", eg: "heute", kita: "heute", transp: "heute", aufw: "0",
+               rueck: "heute", pflegegeld: "nein", kez: "3", fazeit: "nein" };
+
+/* ---------- Steuer & Abgaben ---------- */
+function est(x) { // Einkommensteuertarif 2026 (§32a EStG), ohne Soli
+  x = Math.floor(Math.max(0, x));
+  if (x <= 12348) return 0;
+  if (x <= 17799) { const y = (x - 12348) / 1e4; return (914.51 * y + 1400) * y; }
+  if (x <= 69878) { const z = (x - 17799) / 1e4; return (173.10 * z + 2397) * z + 1034.87; }
+  if (x <= 277825) return .42 * x - 11135.63;
+  return .45 * x - 19470.38;
+}
+function sv(g) { return (.093 + .013) * Math.min(g, K.BBG_RV) + (.0875 + .018) * Math.min(g, K.BBG_KV); }
+function zve(g) { return g <= 0 ? 0 : Math.max(0, g - 1230 - .9 * sv(g)); }
+function taxHH(gL, gJ, married, pol) {
+  const a = zve(gL), b = zve(gJ);
+  if (!married || pol.split === "indiv") return est(a) + est(b);
+  if (pol.split === "real") { // Realsplitting: Übertrag höchstens 13.805 €
+    const hi = Math.max(a, b), lo = Math.min(a, b), t = Math.min(13805, (hi - lo) / 2);
+    return est(hi - t) + est(lo + t);
+  }
+  return 2 * est((a + b) / 2);
+}
+/* Was Lena auf dem Lohnzettel sieht (Monatsnetto), je nach Steuerklasse */
+function lenaZettel(gL, gJ, married, stk, pol) {
+  if (gL <= 0) return 0;
+  const T = taxHH(gL, gJ, married, pol);
+  let tL;
+  if (!married || pol.split === "indiv") tL = est(zve(gL));
+  else if (stk === "III/V" && pol.stkl !== "faktor") tL = Math.max(0, T - 2 * est(zve(gJ) / 2));
+  else if (stk === "IV") tL = est(zve(gL));
+  else { const a = est(zve(gL)), b = est(zve(gJ)); tL = a + b > 0 ? T * a / (a + b) : 0; }
+  return (gL - sv(gL) - tL) / 12;
+}
+function jonasZettel(gL, gJ, married, stk, pol) {
+  if (gJ <= 0) return 0;
+  const T = taxHH(gL, gJ, married, pol);
+  let tJ;
+  if (!married || pol.split === "indiv") tJ = est(zve(gJ));
+  else if (stk === "III/V" && pol.stkl !== "faktor") tJ = 2 * est(zve(gJ) / 2);
+  else if (stk === "IV") tJ = est(zve(gJ));
+  else { const a = est(zve(gL)), b = est(zve(gJ)); tJ = a + b > 0 ? T * b / (a + b) : 0; }
+  return (gJ - sv(gJ) - tJ) / 12;
+}
+function single(g) { return g <= 0 ? 0 : (g - sv(g) - est(zve(g))) / 12; }
+
+/* ---------- Elterngeld ---------- */
+function egRules(pol) {
+  if (pol.eg === "entwurf") return { total: 14, res: 4, min: 330, max: 1900, hi: .80, hiM: 4, lo: .50, minEach: 4 };
+  if (pol.eg === "nordisch") return { total: 16, res: 6, min: 330, max: 2600, hi: .80, hiM: 16, lo: .80, minEach: 6 };
+  return { total: 14, res: 0, min: 300, max: 1800, hi: .65, hiM: 14, lo: .65, minEach: 2 };
+}
+/* Summe Elterngeld für m Monate bei Netto n (Mutterschutzmonate zählen als Monate der Mutter) */
+function egSum(n, m, pol) {
+  const r = egRules(pol); let s = 0;
+  for (let i = 0; i < m; i++) { const q = i < r.hiM ? r.hi : r.lo; s += Math.min(r.max, Math.max(r.min, q * n)); }
+  return s;
+}
+/* Optionen zur Aufteilung (Monate Lena inkl. Mutterschutz, Monate Jonas) */
+function leaveOptions(pol, ms) { // ms = Mutterschutzmonate nach Geburt (2 oder 3)
+  const r = egRules(pol);
+  const minJ = r.res || 2, maxL = r.total - minJ;
+  return [
+    { id: "A", t: `Lena ${maxL} Monate, Jonas ${minJ}`, L: maxL, J: minJ },
+    { id: "B", t: `Halbe-halbe: je ${r.total / 2} Monate`, L: r.total / 2, J: r.total / 2 },
+    { id: "C", t: `Jonas ${r.total - Math.max(ms, r.res || ms)} Monate, Lena nur ${Math.max(ms, r.res || ms)}`, L: Math.max(ms, r.res || ms), J: r.total - Math.max(ms, r.res || ms) },
+    { id: "D", t: r.res ? `Lena ${maxL} Monate, Jonas keine` : `Lena 12 Monate, Jonas keine`, L: r.res ? maxL : 12, J: 0 }
+  ];
+}
+
+/* ---------- Zufall (fest pro Spiel) ---------- */
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function rollEvents(seed) {
+  const r = rng(seed);
+  const comp = r() < .35;                       // komplizierte Schwangerschaft
+  const k = r(); const kita = k < .35 ? "ganztag" : k < .75 ? "teil" : "keiner";
+  const k2 = r(); const kita2 = k2 < .45 ? "ganztag" : "teil";
+  const sep = r() < .39;                          // rund 4 von 10 Ehen werden geschieden
+  const sepAge = [42, 45, 48][Math.floor(r() * 3)];   // im Schnitt halten geschiedene Ehen knapp 15 Jahre
+  return { comp, kita, kita2, sep, sepAge };
+}
+
+/* ---------- Standardentscheidungen ---------- */
+function defaultDec() {
+  return { nego: "accept", p1: true, stk: "III/V", leave: "A", care: "b", leave2: "A", lead: "no", back: "same", pflege: "reduce", exh: "hilfe", sepH: "same" };
+}
+function needExh(dec) { return dec.care === "d" || dec.lead === "yes"; }
+const CARE = {
+  a: { t: "Lena 20 Std., Jonas Vollzeit", L: 20, J: 39, stress: 45 },
+  b: { t: "Lena 30 Std., Jonas Vollzeit", L: 30, J: 39, stress: 60 },
+  c: { t: "Beide 32 Std.", L: 32, J: 32, stress: 55 },
+  d: { t: "Beide Vollzeit", L: 39, J: 39, stress: 85 },
+  e: { t: "Lena bleibt ein Jahr länger zu Hause, dann 20 Std.", L: 20, J: 39, stress: 40, extraYear: true }
+};
+
+/* ---------- Kernsimulation ----------
+   who: "lena" | "lukas";  liefert Jahreswerte von Startalter bis 66 */
+function simulate(job, dec, ev, pol, opts = {}) {
+  const J = JOBS[job], voll = !!opts.voll;
+  const cf = opts.cf || {};          // Gegenfakten für die Zerlegung
+  const aufw = (J.tarif && pol.aufw !== "0") ? 1 + (+pol.aufw) / 100 : 1;
+  const tr = pol.transp === "streng" ? .2 : pol.transp === "eu" ? .5 : 1;
+  const ms = ev.comp ? 3 : 2;
+  const rules = egRules(pol);
+  const lopts = leaveOptions(pol, ms);
+  const lv = lopts.find(o => o.id === dec.leave) || lopts[0];
+  const lv2 = lopts.find(o => o.id === dec.leave2) || lopts[0];
+  const kids = voll ? [31, 34] : [31];
+  const kitaFor = (age) => pol.kita !== "heute" ? "ganztag" : (age < 34 ? ev.kita : ev.kita2);
+  let care = CARE[dec.care] || CARE.b;
+  if (care.extraYear && ev.kita !== "keiner") care = CARE.a;
+  const rueckOk = J.rueck || pol.rueck === "alle";
+  const sepAge = (ev.sep && !cf.nosep) ? ev.sepAge : null;
+  const isSep = a => sepAge != null && a >= sepAge;
+  const exh = needExh(dec) ? (dec.exh || "hilfe") : null;
+  const exhOn = a => exh && a >= 38 && a < 45 && !isSep(a);
+
+  // Verhandlung
+  const negoL = J.tarif ? 0 : ({ accept: 0, mid: .025, high: .05 }[dec.nego] ?? 0);
+  const negoK = J.tarif ? 0 : .05;
+  const negoLeff = cf.nego ? negoK : (tr < 1 ? negoK - (negoK - negoL) * (tr === .2 ? 0 : .3) : negoL);
+
+  const res = { lena: [], lukas: [], jonas: [], hh: [] };
+  let expL = 0, expK = 0, expJ = 0, unexL = 0;
+  let savings = 15000, flatBought = null, flatSold = false;
+  let living = null, epMarL = 0, epMarJ = 0;
+
+  function lenaHours(age) {
+    if (cf.full) return 39;
+    if (age < 31) return 39;
+    if (age < 36) return care.L;
+    const h36 = dec.lead === "yes" ? 39 : care.L;
+    let h = h36;
+    if (age >= 40) {
+      if (dec.back === "full") h = rueckOk ? 39 : h36;
+      else if (dec.back === "30") h = (30 <= h36 || rueckOk) ? 30 : h36;
+    }
+    if (exhOn(age) && exh === "lena") h = Math.min(h, 30);
+    if (isSep(age)) {
+      if (dec.sepH === "full") h = (rueckOk || h >= 39) ? 39 : h;
+      else if (dec.sepH === "30" && h < 30) h = rueckOk ? 30 : h;
+    }
+    if (age >= 50 && age < 55 && dec.pflege === "reduce" && !cf.nobreak) h = Math.min(h, 20);
+    return h;
+  }
+  function jonasHours(age) {
+    if (isSep(age)) return 39;
+    if (exhOn(age) && exh === "jonas") return 32;
+    if (age < 31) return 39;
+    if (age < 36) return care.J;
+    if (dec.lead === "yes") return 39;
+    if (age >= 50 && age < 55 && dec.pflege === "jonas") return 30;
+    return age >= 40 ? 39 : care.J;
+  }
+  function lenaMonthsOff(age) {
+    if (cf.nobreak) return age === 31 ? 2 : (voll && age === 34 ? 2 : 0);
+    let m = 0;
+    if (age === 31) m += lv.L;
+    if (voll && age === 34) m += lv2.L;
+    if (age === 32 && care.extraYear && ev.kita === "keiner" && pol.kita === "heute") m += 12;
+    return Math.min(12, m);
+  }
+  function jonasMonthsOff(age) {
+    let m = 0;
+    if (age === 31) m += lv.J;
+    if (voll && age === 34) m += lv2.J;
+    return Math.min(12, m);
+  }
+  const lukasLeave = rules.res || 2;
+
+  for (let age = J.start; age <= 66; age++) {
+    // ---- Lena
+    const hL = lenaHours(age), offL = lenaMonthsOff(age), workL = (12 - offL) / 12;
+    let promL = 1;
+    const hadP1 = cf.promo ? true : dec.p1;
+    const lead = cf.promo ? true : (dec.lead === "yes");
+    if (age >= 28 && hadP1) promL *= J.p1.f;
+    const pflegeDrop = !cf.promo && !cf.nobreak && age >= 50 && age < 55 && dec.pflege === "reduce";
+    const leadNow = lead && age >= 36 && (cf.promo || (hL >= 39 && !(age >= 50 && pflegeDrop)));
+    const lostLead = !cf.promo && lead && ((age >= 55 && dec.pflege === "reduce") || (exh === "lena" && age >= 38 && !(isSep(age) && sepAge <= 38)));
+    if (leadNow && !lostLead) promL *= J.p2.f;
+    if (leadNow && !lostLead && age >= 45) promL *= J.p3.f;
+    const growL = Math.pow(1 + J.g1, Math.min(expL, 12)) * Math.pow(1 + J.g2, Math.max(0, expL - 12));
+    if (age >= 30 && !cf.unex) unexL = Math.min(J.tarif ? .01 : .06, unexL + (J.tarif ? .0005 : .003) * tr);
+    const wL = J.base * aufw * growL * promL * (1 + negoLeff) * (1 - (cf.unex ? 0 : unexL));
+    let gL = wL * 12 * (hL / 39) * workL;
+    if (exh && age === 38 && !cf.nobreak) gL *= 1 - (2.5 / 12) * .3;   // 4 Monate krank: nach 6 Wochen Krankengeld
+    expL += workL * (J.tarif ? 1 : (hL >= 30 ? 1 : hL >= 20 ? .6 : .3));
+    // ---- Lukas
+    const offK = (age === 32 || (voll && age === 35)) ? lukasLeave : 0, workK = (12 - offK) / 12;
+    let promK = 1; if (age >= 28) promK *= J.p1.f; if (age >= 36) promK *= J.p2.f; if (age >= 45) promK *= J.p3.f;
+    const growK = Math.pow(1 + J.g1, Math.min(expK, 12)) * Math.pow(1 + J.g2, Math.max(0, expK - 12));
+    const wK = J.base * aufw * growK * promK * (1 + negoK);
+    const gK = wK * 12 * workK; expK += workK;
+    // ---- Jonas
+    const ageJ = age + 3, hJ = jonasHours(age), offJ = jonasMonthsOff(age), workJ = (12 - offJ) / 12;
+    let penJ = 1;
+    if (age >= 31 && lv.J >= 6) penJ *= lv.J >= 10 ? .93 : .97;
+    if (voll && age >= 34 && lv2.J >= 6) penJ *= lv2.J >= 10 ? .95 : .98;
+    if (exh === "jonas" && age >= 38) penJ *= .96;
+    const projJ = (ageJ >= 33 && hJ >= 39) ? 1.10 : 1;
+    const growJ = Math.pow(1.03, Math.min(expJ + 3, 11)) * Math.pow(1.01, Math.max(0, expJ + 3 - 11));
+    const wJ = 3900 * growJ * projJ * penJ;
+    const gJ = ageJ < 24 ? 0 : wJ * 12 * (hJ / 39) * workJ;
+    expJ += ageJ < 24 ? 0 : workJ * (hJ >= 30 ? 1 : .6);
+
+    // ---- Haushalt
+    const sep = isSep(age);
+    const married = age >= 29 && !sep;
+    const stk = pol.stkl === "faktor" ? "IVF" : dec.stk;
+    const nKids = kids.filter(b => age >= b && age < b + 20).length;
+    const minors = kids.filter(b => age >= b && age < b + 18).length;
+    let eg = 0, mutterschutz = 0;
+    const birth = kids.includes(age);
+    if (birth) {
+      const gLpre = wL * 12 * (lenaHours(age - 1) / 39), gJpre = wJ * 12 * (jonasHours(age - 1) / 39);
+      const nL = lenaZettel(gLpre, gJpre, married, stk, pol), nJ = jonasZettel(gLpre, gJpre, married, stk, pol);
+      const o = age === 31 ? lv : lv2;
+      mutterschutz = nL * ms;
+      eg = egSum(nL, Math.max(0, o.L - ms), pol) + egSum(nJ, o.J, pol);
+      res.egL = res.egL || nL; res.egJ = res.egJ || nJ;
+    }
+    // Betreuung
+    let kitaCost = 0;
+    for (const b of kids) {
+      const ca = age - b;
+      if (ca >= 1 && ca < 3) {
+        const place = ca === 1 ? kitaFor(b) : (kitaFor(b) === "keiner" ? "teil" : kitaFor(b));
+        const minH = Math.min(hL, hJ);
+        const off = (lenaMonthsOff(age) >= 12) || (ca === 1 && care.extraYear && ev.kita === "keiner" && pol.kita === "heute");
+        if (!off) {
+          const fee = pol.kita === "frei" ? 0 : place === "ganztag" ? 320 : place === "teil" ? 200 : 0;
+          let top = 0;
+          if (place === "keiner") top = 650;
+          else if (place === "teil" && minH > 25) top = 400;
+          kitaCost += 12 * (fee + top);
+        }
+      } else if (ca >= 6 && ca < 10 && (sep ? hL >= 30 : Math.min(hL, hJ) >= 32)) kitaCost += 12 * 100;
+    }
+    const hilfe = exhOn(age) && exh === "hilfe" ? 900 * 12 : 0;
+    const famZeit = (!sep && pol.fazeit === "ja" && hL >= 28 && hL <= 32 && hJ >= 28 && hJ <= 32 && kids.some(b => age - b >= 1 && age - b < 3)) ? 2 * 300 * 12 : 0;
+    const inPflege = age >= 50 && age < 55;
+    const pflegeGeld = (inPflege && dec.pflege !== "none") ? (dec.pflege === "dienst" ? -12 * 900 : (sep && dec.pflege === "jonas") ? -12 * 900 : 12 * 599) : 0;
+    const pflegeLohnersatz = (pol.pflegegeld === "ja" && inPflege && dec.pflege !== "dienst" && dec.pflege !== "none")
+      ? .65 * (dec.pflege === "reduce" ? Math.max(0, (wL * 12 * (39 - hL) / 39)) * .5 : Math.max(0, wJ * 12 * (39 - hJ) / 39) * .6) : 0;
+    let income, unterhalt = 0, jonasFree = 0;
+    if (!sep) {
+      const tax = taxHH(gL, gJ, married, pol);
+      const netHH = gL + gJ - sv(gL) - sv(gJ) - tax;
+      income = netHH + eg + mutterschutz + nKids * K.KG * 12 + famZeit + pflegeGeld + pflegeLohnersatz;
+    } else {
+      // Lena allein mit den Kindern: Steuerklasse II, Kindesunterhalt, befristeter Aufstockungsunterhalt
+      const entl = minors > 0 ? 4260 + 240 * (minors - 1) : 0;
+      const netL = gL - sv(gL) - est(Math.max(0, zve(gL) - entl));
+      const kU = kids.reduce((a, b) => { const ca = age - b; return a + (ca < 6 ? 470 : ca < 12 ? 600 : ca < 18 ? 700 : 0) * 12; }, 0);
+      const netJ = single(gJ) * 12 - kU;
+      const aufst = age < sepAge + 2 ? Math.max(0, 3 / 7 * (netJ - netL)) : 0;
+      unterhalt = kU + aufst; jonasFree = single(gJ) * 12 - unterhalt;
+      income = netL + nKids * K.KG * 12 + unterhalt + pflegeGeld + pflegeLohnersatz;
+    }
+    if (age === 30) living = .85 * income;
+    const childCost = nKids * 600 * 12;
+    const base = sep ? .55 * living : living;   // eigener Haushalt: Miete, Auto, Versicherungen doppelt
+    const floor = Math.min(base * (sep && minors === 0 ? .75 : 1), income - childCost - kitaCost - hilfe + 3600);  // wer nicht kann, spart sich ein – höchstens 300 €/Monat Minus
+    const live = age >= 30 ? Math.max(floor, .85 * income - childCost) : .85 * income;
+    const out = live + childCost + kitaCost + hilfe;
+    if (sep && age === sepAge) { savings = savings / 2 + (flatBought ? 35000 : 0); if (flatBought) flatSold = true; }
+    if (age >= 28) savings += income - out;
+    if (!flatBought && !sep && savings >= 70000 && age <= 40) { flatBought = age; savings -= 70000; }
+
+    // Rente
+    let epL = Math.min(gL, K.BBG_RV) / K.DE;
+    for (const b of kids) if (age - b >= 0 && age - b < 3) epL += (pol.kez === "4" ? 4 / 3 : 1);
+    if (inPflege && dec.pflege === "reduce") epL += .4;
+    epL = Math.min(epL, K.BBG_RV / K.DE);
+    let epJ = Math.min(gJ, K.BBG_RV) / K.DE; if (inPflege && dec.pflege === "jonas" && !sep) epJ += .4;
+    const epK = Math.min(gK, K.BBG_RV) / K.DE;
+    if (sepAge != null && age >= 29 && age < sepAge) { epMarL += epL; epMarJ += epJ; }
+
+    res.lena.push({ age, h: hL, off: offL, w: wL, g: gL, ep: epL, net: sep ? (gL - sv(gL) - est(Math.max(0, zve(gL) - (minors ? 4260 : 0)))) / 12 : lenaZettel(gL, gJ, married, stk, pol), unex: unexL, lead: leadNow && !lostLead });
+    res.lukas.push({ age, h: 39, off: offK, w: wK, g: gK, ep: epK, net: single(gK) });
+    res.jonas.push({ age, h: hJ, off: offJ, w: wJ, g: gJ, ep: epJ, net: sep ? single(gJ) : jonasZettel(gL, gJ, married, stk, pol) });
+    res.hh.push({ age, income, out, savings, kitaCost, hilfe, eg, nKids, sep, unterhalt, jonasFree, stress: stressAt(age, care, dec, voll, exh, sep) });
+  }
+  res.flatBought = flatBought; res.flatSold = flatSold; res.sepAge = sepAge;
+  res.va = sepAge != null ? (epMarJ - epMarL) / 2 : 0;   // Versorgungsausgleich
+  return res;
+}
+function stressAt(age, care, dec, voll, exh, sep) {
+  if (sep) return age >= 50 && age < 55 ? 85 : 75;
+  if (exh && age >= 38 && age < 45) return exh === "hilfe" ? 60 : 55;
+  if (age < 31) return dec.p1 && age >= 28 ? 45 : 30;
+  if (age < 36) return care.stress + 5;
+  if (age < 40) return dec.lead === "yes" ? 75 : care.stress;
+  if (age >= 50 && age < 55) return dec.pflege === "dienst" ? 55 : 80;
+  return Math.max(30, care.stress - 15);
+}
+
+/* ---------- Kennzahlen ---------- */
+function sumTo(arr, key, age) { return arr.filter(r => r.age <= age).reduce((s, r) => s + r[key], 0); }
+function at(arr, age) { return arr.find(r => r.age === age) || arr[arr.length - 1]; }
+function hourly(r) { return r.w / (39 * 4.33); }
+function summary(sim) {
+  const L = sim.lena, M = sim.lukas;
+  const life = a => a.reduce((s, r) => s + r.g, 0);
+  const ep = a => a.reduce((s, r) => s + r.ep, 0);
+  const lifeL = life(L), lifeK = life(M), epL = ep(L) + (sim.va || 0), epK = ep(M);
+  const h50L = hourly(at(L, 50)), h50K = hourly(at(M, 50));
+  return {
+    lifeL, lifeK, lifeGap: 1 - lifeL / lifeK,
+    epL, epK, renteL: epL * K.RW, renteK: epK * K.RW, renteGap: 1 - epL / epK,
+    h50L, h50K, hourGap: 1 - h50L / h50K,
+    flat: sim.flatBought, flatSold: sim.flatSold, sepAge: sim.sepAge, va: sim.va || 0, savings: sim.hh[sim.hh.length - 1].savings
+  };
+}
+/* Zerlegung der Lebenseinkommens-Lücke: schrittweise Gegenfakten */
+function decompose(job, dec, ev, pol, opts) {
+  const steps = [
+    { k: "unex", t: "Unerklärter Rest" },
+    { k: "nego", t: "Gehaltsverhandlung" },
+    { k: "promo", t: "Verpasste Beförderungen" },
+    { k: "full", t: "Teilzeit" },
+    { k: "nobreak", t: "Auszeiten (Elternzeit, Pflege)" }
+  ];
+  const base = summary(simulate(job, dec, ev, pol, opts));
+  let cf = {}, prev = base, out = [];
+  for (const s of steps) {
+    cf = { ...cf, [s.k]: true };
+    const cur = summary(simulate(job, dec, ev, pol, { ...opts, cf }));
+    out.push({ ...s, life: cur.lifeL - prev.lifeL, hour: (cur.h50L - prev.h50L) / base.h50K, ep: cur.epL - prev.epL });
+    prev = cur;
+  }
+  // Rest (Erfahrungsjahre in Teilzeit etc.) dem letzten Schritt zuordnen
+  const restLife = base.lifeK - prev.lifeL; out[out.length - 1].life += restLife;
+  return { base, steps: out };
+}
+
+/* ---------- Kommission (Akt 3) ---------- */
+const LEVERS = [
+  { k: "split", t: "Ehegattensplitting", basis: true, opts: [
+      { v: "voll", t: "Bleibt wie heute", cost: 0 },
+      { v: "real", t: "Realsplitting (Übertrag max. 13.805 €)", cost: -8 },
+      { v: "indiv", t: "Individualbesteuerung", cost: -25 } ] },
+  { k: "stkl", t: "Steuerklassen III/V", basis: true, opts: [
+      { v: "wahl", t: "Bleiben wählbar", cost: 0 },
+      { v: "faktor", t: "Abschaffen – Faktorverfahren für alle", cost: 0 } ] },
+  { k: "eg", t: "Elterngeld", basis: true, opts: [
+      { v: "heute", t: "Wie heute (12 + 2, 65 %, max. 1.800 €)", cost: 0 },
+      { v: "entwurf", t: "Kabinettsentwurf: 4 + 4 reserviert, erst 80 %, dann 50 %", cost: 0 },
+      { v: "nordisch", t: "Nordisch: 6 + 6 reserviert, 80 %, max. 2.600 €", cost: 4 } ] },
+  { k: "kita", t: "Krippenplätze", basis: true, opts: [
+      { v: "heute", t: "Wie heute (Plätze knapp)", cost: 0 },
+      { v: "ausbau", t: "Ganztagsplatz garantiert", cost: 5 },
+      { v: "frei", t: "Garantiert und beitragsfrei", cost: 8 } ] },
+  { k: "transp", t: "Entgelttransparenz", basis: true, opts: [
+      { v: "heute", t: "Wie heute (Auskunft ab 200 Beschäftigten)", cost: 0 },
+      { v: "eu", t: "EU-Richtlinie 1:1 (Gehaltsspanne in der Anzeige, Berichte ab 100)", cost: 0 },
+      { v: "streng", t: "Streng (ab 50 Beschäftigten, Verbandsklage)", cost: 0 } ] },
+  { k: "aufw", t: "Lohn in Pflege und Erziehung", basis: true, opts: [
+      { v: "0", t: "Wie heute", cost: 0 },
+      { v: "10", t: "+10 % (Bund zahlt mit)", cost: 4 },
+      { v: "20", t: "+20 % (Bund zahlt mit)", cost: 8 } ] },
+  { k: "rueck", t: "Rückkehr in Vollzeit", basis: false, opts: [
+      { v: "heute", t: "Wie heute (Brückenteilzeit erst ab 46 Beschäftigten)", cost: 0 },
+      { v: "alle", t: "Rückkehrrecht in allen Betrieben", cost: 0 } ] },
+  { k: "pflegegeld", t: "Familienpflegegeld", basis: false, opts: [
+      { v: "nein", t: "Wie heute (nur zinsloses Darlehen)", cost: 0 },
+      { v: "ja", t: "Lohnersatz 65 % bei Pflege-Teilzeit", cost: 2 } ] },
+  { k: "kez", t: "Kindererziehungszeiten Rente", basis: false, opts: [
+      { v: "3", t: "Wie heute (3 Jahre)", cost: 0 },
+      { v: "4", t: "4 Jahre pro Kind", cost: 5 } ] },
+  { k: "fazeit", t: "Familienarbeitszeit", basis: false, opts: [
+      { v: "nein", t: "Gibt es nicht", cost: 0 },
+      { v: "ja", t: "Beide 28–32 Std.: je 300 €/Monat, 2 Jahre", cost: 1.5 } ] }
+];
+const INFO = {"split": ["Ehepaare werden gemeinsam besteuert: Ihre Einkommen werden zusammengezählt, halbiert, besteuert und die Steuer verdoppelt. Verdient einer viel und die andere wenig, spart das Paar dadurch Steuern – je ungleicher, desto mehr. Die Kehrseite: Jeder zusätzliche Euro der Person mit dem kleineren Einkommen wird mit dem hohen Steuersatz des Paares belastet. Mehr arbeiten lohnt sich für sie kaum.", {"voll": "Alles bleibt, wie es ist.", "real": "Ein Partner darf höchstens 13.805 € seines Einkommens auf den anderen „übertragen“ – so viel, wie Geschiedene als Unterhalt absetzen dürfen. Der Vorteil für sehr ungleiche Paare schrumpft, gleich verdienende Paare merken nichts.", "indiv": "Jeder zahlt Steuern nur auf sein eigenes Einkommen – wie Unverheiratete. Der Splittingvorteil fällt komplett weg. Paare mit einem Hauptverdiener zahlen deutlich mehr, Mehrarbeit lohnt sich für die Zweitverdienerin stärker."}], "stkl": ["Die Steuerklasse bestimmt nur, wie viel Lohnsteuer jeden Monat einbehalten wird – nicht, wie viel Steuer das Paar im Jahr zahlt. Mit III/V landet fast der ganze Splittingvorteil auf dem Lohnzettel des Hauptverdieners (meist der Mann). Die Person in Klasse V (meist die Frau) hat sehr wenig Netto. Elterngeld, Arbeitslosengeld und Krankengeld werden aus diesem Netto berechnet.", {"wahl": "Paare dürfen weiter III/V wählen.", "faktor": "III/V wird abgeschafft. Das Finanzamt verteilt die Steuer nach dem Anteil am Einkommen (Faktorverfahren). Lenas Netto entspricht dann ihrem Beitrag – und ihr Elterngeld steigt."}], "eg": ["Elterngeld ersetzt einen Teil des Nettogehalts, wenn ein Elternteil nach der Geburt zu Hause bleibt. „Reservierte Monate“ verfallen, wenn der andere Elternteil sie nicht nimmt.", {"heute": "14 Monate für beide zusammen, 65 % des Nettos, höchstens 1.800 €. Zwei Monate gibt es nur, wenn auch der zweite Elternteil mindestens zwei Monate nimmt.", "entwurf": "Vom Kabinett am 13.11.2026 beschlossen, noch nicht Gesetz: 4 Monate pro Elternteil reserviert, in diesen erst 80 % des Nettos, danach 50 %, höchstens 1.900 €.", "nordisch": "Nach dem Vorbild von Island und Schweden: 6 Monate pro Elternteil reserviert, 80 % des Nettos, höchstens 2.600 €. Teuer, aber für Väter attraktiv."}], "kita": ["Seit 2013 haben Kinder ab dem ersten Geburtstag einen Rechtsanspruch auf einen Betreuungsplatz. Trotzdem fehlen vielerorts Plätze, vor allem ganztags. In Niedersachsen ist der Kindergarten (ab 3 Jahren) beitragsfrei, die Krippe (unter 3) kostet Gebühren.", {"heute": "Krippenplätze bleiben knapp, oft nur halbtags.", "ausbau": "Bund und Länder bauen aus: Jedes Kind bekommt einen Ganztagsplatz. Dafür braucht es viele zusätzliche Erzieherinnen und Erzieher.", "frei": "Ganztagsplatz garantiert und keine Gebühren mehr – auch in der Krippe."}], "transp": ["Seit 2017 dürfen Beschäftigte in Betrieben ab 200 Leuten erfragen, was Kolleginnen und Kollegen des anderen Geschlechts im Schnitt verdienen. Die EU-Entgelttransparenzrichtlinie von 2023 verlangt mehr; Deutschland hätte sie bis 7. Juni 2026 umsetzen müssen.", {"heute": "Es bleibt beim Auskunftsanspruch ab 200 Beschäftigten.", "eu": "Gehaltsspannen stehen schon in der Stellenanzeige, Bewerberinnen dürfen nicht nach dem bisherigen Gehalt gefragt werden, größere Betriebe müssen ihre Lohnlücke veröffentlichen und bei mehr als 5 % ungeklärter Lücke handeln. Verhandlungsgeschick zählt weniger.", "streng": "Wie die EU-Richtlinie, aber schon ab 50 Beschäftigten – und Verbände dürfen für Betroffene klagen."}], "aufw": ["Berufe, in denen vor allem Frauen arbeiten – Pflege, Kita –, werden oft schlechter bezahlt als ähnlich anspruchsvolle Berufe, in denen vor allem Männer arbeiten. Der Staat könnte die Tariflöhne mitfinanzieren und so anheben.", {"0": "Die Löhne bleiben, wie sie sind.", "10": "Pflege- und Erziehungsberufe verdienen 10 % mehr, der Bund zahlt mit.", "20": "Pflege- und Erziehungsberufe verdienen 20 % mehr, der Bund zahlt mit."}], "rueck": ["Wer in Teilzeit geht, kommt oft nicht mehr zurück in Vollzeit. Seit 2019 gibt es die „Brückenteilzeit“: Wer befristet reduziert, darf danach zurück. Sie gilt aber erst in Betrieben mit mehr als 45 Beschäftigten.", {"heute": "Kleine Betriebe müssen niemanden zurück in Vollzeit lassen.", "alle": "Jeder Betrieb muss eine Rückkehr in die alten Stunden ermöglichen – auch kleine."}], "pflegegeld": ["Wer Angehörige pflegt und dafür kürzer arbeitet, bekommt heute keinen Lohnersatz – nur ein zinsloses Darlehen, das zurückgezahlt werden muss.", {"nein": "Es bleibt beim Darlehen.", "ja": "Ähnlich wie beim Elterngeld ersetzt der Staat 65 % des Lohns, der durch die Pflege-Teilzeit wegfällt."}], "kez": ["Für jedes Kind bekommt ein Elternteil (meist die Mutter) drei Jahre lang Rentenpunkte, als hätte er durchschnittlich verdient. Das erhöht die Rente – am Lohn ändert es nichts.", {"3": "Drei Jahre pro Kind wie bisher.", "4": "Vier Jahre pro Kind – mehr Rente für Eltern, die zu Hause geblieben sind."}], "fazeit": ["Ein Vorschlag aus der Politik: Wenn beide Eltern eines kleinen Kindes auf 28 bis 32 Stunden reduzieren, zahlt der Staat einen Zuschuss. So soll sich die Familienarbeit gleichmäßiger verteilen.", {"nein": "Gibt es nicht.", "ja": "Beide auf 28–32 Stunden: je 300 € im Monat, zwei Jahre lang."}]};
+const BUDGET = 10; // Mrd. € Spielraum pro Jahr
+function polCost(pol) {
+  return LEVERS.reduce((s, l) => s + (l.opts.find(o => o.v === pol[l.k])?.cost || 0), 0);
+}
+const GROUPS = [
+  { k: "ag", t: "Arbeitgeberverband" }, { k: "dgb", t: "Gewerkschaften" }, { k: "fam", t: "Familienbund (konservativ)" },
+  { k: "frau", t: "Frauenrat" }, { k: "kom", t: "Städte und Gemeinden" }, { k: "jung", t: "Junge Eltern" }
+];
+/* Reaktion je Hebel-Option: [ag, dgb, fam, frau, kom, jung] in -2..+2, plus Zitat */
+const REACT = {
+  split: { real: [[0, 1, -2, 2, 0, 0], "Familienbund: „Wer verheiratet ist, wird bestraft – das widerspricht dem Schutz der Ehe.“"],
+           indiv: [[1, 1, -2, 2, 0, -1], "Junge Eltern: „Wir haben mit dem Splitting gerechnet, als wir die Wohnung gekauft haben.“"] },
+  stkl: { faktor: [[0, 1, -1, 2, 0, 0], "Familienbund: „Viele Paare haben dann jeden Monat weniger auf dem Konto – auch wenn es am Jahresende ausgeglichen wird.“"] },
+  eg: { entwurf: [[0, 1, -1, 1, 0, 1], "Frauenrat: „Ein richtiger Schritt. Aber 50 % ab Monat 5 können sich viele Mütter kaum leisten.“"],
+        nordisch: [[-1, 2, -1, 2, 0, 2], "Arbeitgeberverband: „Sechs Monate Ausfall pro Vater – das stemmen kleine Betriebe nicht.“"] },
+  kita: { ausbau: [[1, 2, 0, 2, -2, 2], "Städte und Gemeinden: „Garantieren kann man viel – woher sollen die Erzieherinnen kommen?“"],
+          frei: [[1, 2, 1, 2, -1, 2], "Junge Eltern: „Endlich rechnet sich die Arbeit, statt dass das Gehalt in die Krippe fließt.“"] },
+  transp: { eu: [[-1, 2, 0, 2, 0, 1], "Arbeitgeberverband: „Neue Berichtspflichten – noch mehr Bürokratie für den Mittelstand.“"],
+            streng: [[-2, 2, 0, 2, -1, 1], "Arbeitgeberverband: „Verbandsklagen gegen Betriebe mit 50 Leuten? Das ist praxisfern.“"] },
+  aufw: { "10": [[0, 2, 1, 2, -1, 1], "Gewerkschaften: „Wer Menschen pflegt und erzieht, verdient mehr – endlich anerkannt.“"],
+          "20": [[-1, 2, 1, 2, -2, 1], "Städte und Gemeinden: „Wer bezahlt die Gehälter in unseren Kitas, wenn der Bund später aussteigt?“"] },
+  rueck: { alle: [[-2, 2, 0, 2, 0, 1], "Arbeitgeberverband: „Ein Betrieb mit acht Leuten kann keine Vollzeitstelle freihalten.“"] },
+  pflegegeld: { ja: [[0, 2, 2, 1, 0, 0], "Frauenrat: „Gut – aber es darf nicht wieder automatisch die Tochter sein, die reduziert.“"] },
+  kez: { "4": [[-1, 0, 2, 0, 0, 0], "Frauenrat: „Mehr Rente für Mütter ist gut. Aber die Lohnlücke bleibt genau so groß.“"] },
+  fazeit: { ja: [[-1, 2, 0, 2, 0, 2], "Arbeitgeberverband: „Gleich zwei Leute in Teilzeit statt einer – das verschärft den Fachkräftemangel.“"] }
+};
+function reactions(pol) {
+  const s = [0, 0, 0, 0, 0, 0], quotes = [];
+  for (const l of LEVERS) { const r = REACT[l.k]?.[pol[l.k]]; if (r) { r[0].forEach((v, i) => s[i] += v); quotes.push(r[1]); } }
+  return { scores: s.map(v => Math.max(0, Math.min(100, 50 + v * 10))), quotes };
+}
+
+if (typeof module !== "undefined") module.exports = { INFO, needExh, K, JOBS, POL0, LEVERS, BUDGET, GROUPS, CARE, est, sv, zve, taxHH, lenaZettel, jonasZettel, single, egRules, egSum, leaveOptions, rollEvents, defaultDec, simulate, summary, decompose, polCost, reactions, hourly, at };
+
+</script>
+<script>
+{
+const app = document.getElementById("app"), topEl = document.getElementById("top");
+const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const KEY = "lohnluecke-v1";
+const eur = n => Math.round(n).toLocaleString("de-DE") + " €";
+const keur = n => Math.abs(n) >= 1e6 ? (n / 1e6).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " Mio. €" : (Math.round(n / 1000)).toLocaleString("de-DE") + " Tsd. €";
+const pct = n => Math.round(n * 100) + " %";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let G = null;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {} }
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+
+/* ---------- Spielablauf ---------- */
+function rounds() {
+  const d = curDec(), ev = G.ev, voll = G.mode === "voll";
+  const R = ["start", "chance", "stk", "birth", "kita"].concat(voll ? ["child2"] : []).concat(["lead"]);
+  if (needExh(d)) R.push("exh");
+  if (ev.sep && ev.sepAge <= 39) R.push("sep");
+  R.push("back");
+  if (ev.sep && ev.sepAge > 39) R.push("sep");
+  R.push("pflege");
+  return R;
+}
+const AGE = { start: null, chance: 28, stk: 29, birth: 31, kita: 32, child2: 34, lead: 36, exh: 38, back: 40, pflege: 50 };
+const ageOf = r => r === "start" ? JOBS[G.job].start : r === "sep" ? G.ev.sepAge : AGE[r];
+const yearOf = a => 2027 + (a - JOBS[G.job].start);
+const opts = () => ({ voll: G.mode === "voll" });
+function curPol() { return G.act === 3 || G.act === 4 ? G.pol : POL0; }
+function curDec() { return G.act >= 3 ? G.dec2 : G.dec; }
+function sim(dec, pol) { return simulate(G.job, dec || curDec(), G.ev, pol || curPol(), opts()); }
+
+function setActs() {
+  const names = ["Dein Leben", "Warum?", "Neue Regeln", "Lena 2.0"];
+  document.getElementById("acts").innerHTML = names.map((n, i) => `<span class="${G.act === i + 1 ? "on" : G.act > i + 1 ? "done" : ""}">Akt ${i + 1} · ${n}</span>`).join("") + `<span>${esc(G.kz)} · ${esc(JOBS[G.job].name)}</span>`;
+}
+function setCmp(age) {
+  const S = sim(), L = at(S.lena, age), M = at(S.lukas, age);
+  const cumL = S.lena.filter(r => r.age <= age).reduce((s, r) => s + r.g, 0), cumK = S.lukas.filter(r => r.age <= age).reduce((s, r) => s + r.g, 0);
+  const epL = S.lena.filter(r => r.age <= age).reduce((s, r) => s + r.ep, 0), epK = S.lukas.filter(r => r.age <= age).reduce((s, r) => s + r.ep, 0);
+  const gap = (a, b) => b > 0 ? Math.max(-.99, 1 - a / b) : 0;
+  const cell = (t, a, b, f) => `<div class="m"><b>${t}</b><div class="v"><span class="lena">L ${f(a)}</span><span class="lukas">K ${f(b)}</span></div><div class="g">${gap(a, b) > .005 ? "Lücke " + pct(gap(a, b)) : gap(a, b) < -.005 ? "Lena vorn" : "gleichauf"}</div></div>`;
+  const hL = hourly(L), hK = hourly(M), mL = L.off >= 6 ? L.w * L.h / 39 * (12 - L.off) / 12 : L.w * L.h / 39, mK = M.w;
+  document.getElementById("cmp").innerHTML =
+    cell("Stundenlohn brutto", hL, hK, v => v.toFixed(2).replace(".", ",") + " €") +
+    cell(L.off >= 6 ? "Monatsbrutto (Lena in Elternzeit)" : `Monatsbrutto · Lena ${Math.round(L.h)} Std.`, mL, mK, v => Math.round(v).toLocaleString("de-DE") + " €") +
+    cell("Verdient bisher", cumL, cumK, v => keur(v)) +
+    cell("Rentenpunkte bisher", epL, epK, v => v.toFixed(1).replace(".", ","));
+}
+function showTop(age) { topEl.hidden = false; setActs(); if (age != null) setCmp(age); }
+const go = fn => { app.innerHTML = ""; fn(); scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); save(); };
+
+/* ---------- Schere ---------- */
+function scissors(svg, S, upto, full) {
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+    const pad = { l: 8, r: W < 520 ? 70 : 96, t: 14, b: 26 };
+    const L = S.lena, M = S.lukas, a0 = L[0].age, a1 = 66;
+    let cl = 0, ck = 0; const pl = [], pk = [];
+    L.forEach((r, i) => { cl += r.g; ck += M[i].g; pl.push([r.age, cl]); pk.push([r.age, ck]); });
+    const lim0 = full ? 66 : upto, a1x = full ? 66 : Math.min(66, Math.max(upto + 6, a0 + 12)), ckl = (pk.filter(q => q[0] <= lim0).pop() || [0, 1])[1];
+    const max = (full ? ck : ckl) * 1.08 || 1, x = a => pad.l + (a - a0) / (a1x - a0) * (W - pad.l - pad.r), y = v => H - pad.b - v / max * (H - pad.t - pad.b);
+    const lim = full ? 66 : upto;
+    const path = (p, f) => p.filter(q => f ? q[0] <= lim : true).map((q, i) => (i ? "L" : "M") + x(q[0]).toFixed(1) + " " + y(q[1]).toFixed(1)).join("");
+    const lastL = pl.filter(q => q[0] <= lim).pop(), lastK = pk.filter(q => q[0] <= lim).pop();
+    const ticks = [a0, 31, 40, 50, 66].filter((v, i, a) => a.indexOf(v) === i && v >= a0 && v <= a1x && (v === a0 || v - a0 >= 4));
+    svg.innerHTML = `
+      <path d="${path(pk, true)}" fill="none" stroke="var(--lukas)" stroke-width="3" stroke-linecap="round"/>
+      <path d="${path(pl, true)}" fill="none" stroke="var(--lena)" stroke-width="3.5" stroke-linecap="round"/>
+      ${lastK ? `<line x1="${x(lastK[0])}" x2="${x(lastK[0])}" y1="${y(lastK[1])}" y2="${y(lastL[1])}" stroke="var(--gap)" stroke-width="2" stroke-dasharray="3 3"/>
+      <text x="${x(lastK[0]) + 6}" y="${Math.min(y(lastK[1]) + 4, (y(lastK[1]) + y(lastL[1])) / 2 - 4)}" fill="var(--lukas)" font-size="13" font-weight="600">Lukas</text>
+      <text x="${x(lastL[0]) + 6}" y="${Math.max(y(lastL[1]) + 4, (y(lastK[1]) + y(lastL[1])) / 2 + 14)}" fill="var(--lena)" font-size="13" font-weight="600">Lena</text>
+      ${lastK[1] - lastL[1] > max * .12 ? `<text x="${x(lastK[0]) + 6}" y="${(y(lastK[1]) + y(lastL[1])) / 2 + 4}" fill="var(--gap)" font-size="12.5" font-weight="700">−${keur(lastK[1] - lastL[1])}</text>` : ""}` : ""}
+      <line x1="${pad.l}" x2="${W - pad.r}" y1="${H - pad.b}" y2="${H - pad.b}" stroke="var(--line)"/>
+      ${ticks.map(t => `<text x="${x(t)}" y="${H - 8}" fill="var(--sub)" font-size="12" text-anchor="middle">${t}</text>`).join("")}`;
+  };
+  const ro = new ResizeObserver(draw); ro.observe(svg); draw();
+}
+function demoSim() { return simulate("ing", defaultDec(), { comp: false, kita: "teil", kita2: "ganztag" }, POL0, {}); }
+
+/* ---------- Start ---------- */
+function viewStart() {
+  topEl.hidden = true;
+  const old = load(); const resume = old && old.job && !old.done;
+  app.innerHTML = `<section class="hero">
+    <div>
+      <p class="sub" style="font-weight:600;margin:0">Politik-Wirtschaft · Jahrgang 11 · Gender Pay Gap</p>
+      <h1>Lena &amp; Lukas</h1>
+      <p style="font-size:18px">Lena und Lukas machen denselben Abschluss, mit denselben Noten, und fangen am selben Tag im selben Betrieb an. Du spielst Lena – ihr ganzes Arbeitsleben. Lukas läuft nebenher mit. Oben siehst du jederzeit, wo die beiden stehen.</p>
+      <p class="sub">Lena lebt mit Jonas zusammen. Er ist drei Jahre älter und Projektleiter bei einer Logistikfirma in Hasestadt. Die beiden wollen eine Familie und irgendwann eine eigene Wohnung. Entscheide so, wie es für die Familie vernünftig ist.</p>
+    </div>
+    <div class="card" style="margin:0"><b>Die Schere</b> <span class="sub small">· Beispiel: Lebenseinkommen in einem typischen Verlauf</span><div class="fig"><svg id="demo" role="img" aria-label="Beispielgrafik: Die Einkommenslinien von Lena und Lukas laufen ab etwa 31 Jahren auseinander."></svg></div></div>
+  </section>
+  ${resume ? `<div class="card res"><b>Du hast ein Spiel angefangen</b> (${esc(old.kz)} · ${esc(JOBS[old.job].name)}). <div class="row" style="margin-top:8px"><button class="btn solid" id="resume">Weiterspielen</button><button class="btn" id="fresh">Neu anfangen</button></div></div>` : ""}
+  <form id="sf" class="card">
+    <h3>1. Welchen Beruf hat Lena?</h3>
+    <p class="sub small">Lukas hat immer denselben Beruf. Vergleicht später in der Klasse, ob der Beruf etwas am Ergebnis ändert.</p>
+    <div class="jobs" id="jobs">${Object.entries(JOBS).map(([k, j]) => `<button type="button" class="opt" data-j="${k}" aria-pressed="false"><span class="t">${j.name}</span><span class="d">${j.sector} · Start mit ${j.start} · ${j.tarif ? "Tarifvertrag" : "Gehalt wird verhandelt"}</span></button>`).join("")}</div>
+    <h3 style="margin-top:18px">2. Version</h3>
+    <div class="jobs" id="mode">
+      <button type="button" class="opt" data-m="basis" aria-pressed="true"><span class="t">Basisversion</span><span class="d">Ein Kind, 6 Stellschrauben in der Kommission · ca. 60 Minuten</span></button>
+      <button type="button" class="opt" data-m="voll" aria-pressed="false"><span class="t">Vollversion</span><span class="d">Zwei Kinder, 10 Stellschrauben · für zu Hause</span></button>
+    </div>
+    <h3 style="margin-top:18px"><label for="kz">3. Dein Kürzel</label></h3>
+    <div class="row"><input type="text" id="kz" maxlength="16" autocomplete="off" placeholder="z. B. MK"><button class="btn solid" id="go" type="submit" disabled>Lenas Leben beginnen</button></div>
+    <p class="note" style="margin-top:12px">Das Spiel rechnet mit den Regeln und Löhnen von 2026 in heutigen Euro: Steuertarif, Sozialabgaben, Elterngeld, Kindergeld, Rentenwert. Löhne, Kosten und Wirkungen sind gerundete Größenordnungen aus einem vereinfachten Modell, keine Vorhersage. Manche Ereignisse hängen vom Zufall ab – wie im echten Leben.</p>
+  </form>`;
+  scissors(document.getElementById("demo"), demoSim(), 66, true);
+  let job = null, mode = "basis";
+  const upd = () => { document.getElementById("go").disabled = !(job && document.getElementById("kz").value.trim()); };
+  document.getElementById("jobs").onclick = e => { const b = e.target.closest("[data-j]"); if (!b) return; job = b.dataset.j; document.querySelectorAll("[data-j]").forEach(x => x.setAttribute("aria-pressed", x === b)); upd(); };
+  document.getElementById("mode").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; mode = b.dataset.m; document.querySelectorAll("[data-m]").forEach(x => x.setAttribute("aria-pressed", x === b)); };
+  document.getElementById("kz").oninput = upd;
+  document.getElementById("sf").onsubmit = e => {
+    e.preventDefault(); if (!job) return;
+    const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+    G = { kz: document.getElementById("kz").value.trim().slice(0, 16), job, mode, seed, ev: rollEvents(seed), dec: defaultDec(), act: 1, ri: 0, phase: "ask", pol: { ...POL0 }, dec2: null, judge: {}, guess: null };
+    go(viewRound);
+  };
+  if (resume) {
+    document.getElementById("resume").onclick = () => { G = old; route(); };
+    document.getElementById("fresh").onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} viewStart(); };
+  }
+}
+function route() {
+  if (G.done) return go(viewEnd);
+  if (G.act === 1) return go(G.ri >= rounds().length ? viewRente : viewRound);
+  if (G.act === 2) return go(viewWhy);
+  if (G.act === 3) return go(viewKomm);
+  if (G.act === 4) return go(G.ri >= rounds().length ? viewEnd : viewRound);
+}
+
+/* ---------- Szenen ---------- */
+function scene(r) {
+  const J = JOBS[G.job], d = curDec(), ev = G.ev, pol = curPol(), v = G.mode === "voll";
+  const S0 = sim();
+  const two = G.act === 4;
+  switch (r) {
+    case "start": return J.tarif ? {
+      title: "Der erste Arbeitstag",
+      text: `Lena fängt als ${J.name} an: ${J.sector}. Am selben Tag beginnt Lukas – gleiche Ausbildung, gleiche Abschlussnote. Im Personalbüro liegen zwei Verträge bereit.`,
+      chat: [["Personalbüro", "Sie werden beide nach Tarif eingruppiert. Gleiche Tätigkeit, gleiche Entgeltgruppe, gleiche Stufe."]],
+      options: [{ v: "accept", t: "Vertrag unterschreiben", d: `Einstieg: ${eur(J.base)} brutto im Monat – genau wie Lukas.` }],
+      key: "nego",
+      after: () => ({ text: `Lena und Lukas verdienen auf den Cent dasselbe. Ein Tarifvertrag lässt keinen Spielraum für Verhandlungsgeschick – und keinen für Vorurteile.`, chat: [["Lukas", "Gleiches Geld, gleicher Stress. Auf gute Zusammenarbeit! 😄"]] }),
+      why: { h: "Tarif schützt – aber nur in der Gehaltstabelle", p: `Im öffentlichen Dienst liegt der unbereinigte Gender Pay Gap bei 4 %, in der Privatwirtschaft bei 17 %. Der Tarif verhindert Unterschiede beim Einstieg. Ob Lena trotzdem zurückfällt, entscheidet sich an anderer Stelle.`, src: "Destatis, Pressemitteilung Nr. 453 vom 16.12.2025" }
+    } : {
+      title: "Das erste Gehalt",
+      text: `Lena hat die Zusage: ${J.name}, ${J.sector}. Das Angebot: ${eur(J.base)} brutto im Monat. Lukas hat dieselbe Stelle im Nachbarteam bekommen. Das Personalgespräch ist morgen. Wie geht Lena hinein?`,
+      chat: [["Jonas", "Verhandel doch! Die zahlen sicher mehr."], ["Lena", "Ich will nicht gleich am Anfang gierig wirken …", true]],
+      options: [
+        { v: "accept", t: "Angebot annehmen", d: "Freundlich, kein Risiko." },
+        { v: "mid", t: "Etwas mehr fordern (+2,5 %)", d: "Vorsichtig verhandeln." },
+        { v: "high", t: "Selbstbewusst 5 % mehr fordern", d: "Mit Marktdaten im Gepäck." }],
+      key: "nego",
+      after: dec => {
+        const lena = { accept: 0, mid: 2.5, high: 5 }[dec.nego];
+        return { text: lena >= 5 ? `Die Personalerin zögert kurz („Sie sind aber selbstbewusst …“), dann sagt sie Ja. Lena startet mit ${eur(J.base * 1.05)}.` : `Lena startet mit ${eur(J.base * (1 + lena / 100))}. In der Kaffeeküche erfährt sie mehr.`,
+          chat: [["Lukas", lena >= 5 ? "Ich hab auch 5 % mehr verlangt. Passt doch!" : `Ich hab einfach 5 % mehr verlangt. Haben die sofort gemacht 🤷 – also ${eur(J.base * 1.05)}.`]] };
+      },
+      why: { h: "Bis 30 ist die Lücke klein", p: "Bis etwa zum 30. Lebensjahr wachsen die Löhne von Frauen und Männern ungefähr gleich schnell. Ab Anfang 30 ändert sich das. Beim Berufsstart entstehen erste Unterschiede trotzdem – etwa durch Verhandlungen. Wo Gehaltsspannen offen in der Stellenanzeige stehen, schrumpft dieser Spielraum. Genau das verlangt die EU-Entgelttransparenzrichtlinie.", src: "DIW Wochenbericht 10/2025 (Herrmann/Wrohlich); Richtlinie (EU) 2023/970" }
+    };
+    case "chance": return {
+      title: `Die Chance: ${J.p1.t}`,
+      text: `Lena ist ${AGE.chance}. Die Abteilung sucht jemanden für die ${J.p1.t}. Mehr Verantwortung, mehr Geld (+${Math.round((J.p1.f - 1) * 100)} %), aber auch öfter länger bleiben. Im Gespräch fragt der Chef beiläufig: „Und – Familienplanung abgeschlossen?“`,
+      chat: [["Lena", "Darf der das überhaupt fragen?", true], ["Lukas", "Mich hat er gefragt, ob ich Fußball spiele 😅"]],
+      options: [{ v: true, t: `${J.p1.t} übernehmen`, d: "Mehr Geld, mehr Erreichbarkeit." }, { v: false, t: "Lieber erst mal ablehnen", d: "Lena und Jonas wollen bald ein Kind." }],
+      key: "p1",
+      after: dec => ({ text: dec.p1 ? `Lena macht es – und macht es gut. Lukas übernimmt dasselbe im Nachbarteam.` : `Die Stelle geht an Lukas. Lena bleibt, wo sie ist.`, chat: [["Lukas", dec.p1 ? "Willkommen im Club der Überstunden 🙃" : "Ich hab die Stelle! Danke, dass du verzichtet hast 🙏"]] }),
+      why: { h: "Die verbotene Frage", p: "Die Frage nach einer Schwangerschaft oder Familienplanung ist im Bewerbungs- und Personalgespräch unzulässig (Allgemeines Gleichbehandlungsgesetz). Wer sie gestellt bekommt, darf sogar die Unwahrheit sagen. Dass sie trotzdem fällt, hat einen Grund: Arbeitgeber rechnen bei jungen Frauen mit Ausfällen – und behandeln sie danach, egal ob sie Kinder bekommen oder nicht. Fachleute nennen das statistische Diskriminierung.", src: "§§ 1, 7 AGG; ständige Rechtsprechung des Bundesarbeitsgerichts" }
+    };
+    case "stk": {
+      const married = true, row = (stk) => { const a = at(sim({ ...d, stk }).lena, 30), j = at(sim({ ...d, stk }).jonas, 30); const L = lenaZettel(a.g, j.g, married, stk, pol), J2 = jonasZettel(a.g, j.g, married, stk, pol); return { L, J: J2, S: L + J2, share: j.g / (a.g + j.g) }; };
+      const r35 = row("III/V"), r44 = row("IV"), rf = row("IVF");
+      const plus = x => x.S - r44.S > 5 ? ` <b>(+${eur(x.S - r44.S)} gegenüber IV/IV)</b>` : "";
+      const line = x => `<span>Zusammen: <b>${eur(x.S)}</b> im Monat${plus(x)}</span><span>Lena ${eur(x.L)} · Jonas ${eur(x.J)}</span>`;
+      const forced = pol.stkl === "faktor";
+      return {
+        title: "Hochzeit – und ein Formular",
+        text: `Lena und Jonas heiraten. Danach kommt Post vom Finanzamt: Welche Steuerklassen wollt ihr? Jonas verdient ${Math.round(r35.share * 100)} % des gemeinsamen Bruttos. Der Lohnsteuer-Rechner im Internet zeigt: Mit „III/V“ landet jeden Monat am meisten Geld auf eurem Konto. Mit „IV/IV“ wird mehr Lohnsteuer einbehalten – das Geld kommt erst ein Jahr später mit der Steuererklärung zurück. Und ihr wollt sparen, für die Wohnung.${forced ? " <b>Neue Regel: III/V gibt es nicht mehr – alle Paare nutzen das Faktorverfahren.</b>" : ""}`,
+        chat: [["Jonas", "Der Rechner sagt III/V. Dann haben wir monatlich am meisten raus, oder?"]],
+        options: forced ? [{ v: "IVF", t: "Faktorverfahren (für alle Paare)", d: "", pv: line(rf) }] : [
+          { v: "III/V", t: "III für Jonas, V für Lena", d: "Empfehlung des Online-Rechners. So machen es die meisten Paare, in denen der Mann mehr verdient.", pv: line(r35) },
+          { v: "IV", t: "Beide IV", d: "Wie vor der Hochzeit. Die zu viel gezahlte Steuer gibt es erst nächstes Jahr zurück.", pv: line(r44) },
+          { v: "IVF", t: "IV mit Faktor", d: "Gleich viel Geld wie III/V, aber fair verteilt. Muss beim Finanzamt beantragt und berechnet werden – kaum ein Paar kennt es.", pv: line(rf) }],
+        key: "stk",
+        after: dec => ({ text: dec.stk === "III/V" ? `Erledigt. Auf Lenas Lohnzettel steht jetzt deutlich weniger Netto als vorher – „aber zusammen ist es ja dasselbe“, sagt Jonas.` : `Erledigt. Lenas Netto bleibt nah an dem, was sie wirklich verdient.`, chat: [] }),
+        why: { h: "Steuerklasse V: Lenas Netto schrumpft auf dem Papier", p: "39 % der Ehepaare wählen III/V. Über drei Viertel der Menschen in Steuerklasse III sind Männer, in Klasse V sind Frauen achtmal häufiger als Männer. Verdient der Hauptverdiener mehr als 60 % des gemeinsamen Bruttos, hat das Paar mit III/V unterjährig mehr Geld – deshalb ist es so beliebt. In Klasse III wird der doppelte Grundfreibetrag berücksichtigt, in Klasse V gar keiner. Am Jahresende zahlt das Paar gleich viel Steuern – aber Lenas Lohnzettel sieht so aus, als lohne sich ihre Arbeit kaum. Und Lohnersatzleistungen wie das Elterngeld richten sich nach diesem Netto. Bundesfinanzminister Klingbeil will III/V durch ein automatisches Faktorverfahren ersetzen (Stand November 2026); beschlossen ist das nicht.", src: "Destatis, Lohn- und Einkommensteuerstatistik 2020; IW Köln; § 38b EStG; Berichte zu den Plänen des BMF, November 2026" }
+      };
+    }
+    case "birth": case "child2": {
+      const second = r === "child2", key = second ? "leave2" : "leave";
+      const ms = ev.comp ? 3 : 2, lo = leaveOptions(pol, ms), rules = egRules(pol);
+      const age = second ? 34 : 31;
+      const options = lo.map(o => {
+        const s = sim({ ...d, [key]: o.id }), hh = at(s.hh, age), j = at(s.jonas, age + 1);
+        const jw = at(sim({ ...d, [key]: "A" }).jonas, age + 1).w;
+        return { v: o.id, t: o.t, d: `Familie in diesem Jahr: ${eur(hh.income / 12)} im Monat`, pv: [
+          j.w < jw * .99 ? `<span class="tag">Jonas' Chef: „Dann ist die Projektleitung weg.“</span>` : "",
+          ev.comp && o.id === "C" && !second ? `<span class="tag">Ärztin: Lena braucht Ruhe</span>` : ""].join(" ") };
+      });
+      const S = sim(), nL = S.egL || 0, nJ = S.egJ || 0;
+      const egMon = n => Math.min(rules.max, Math.max(rules.min, rules.hi * n));
+      return {
+        title: second ? "Das zweite Kind" : (ev.comp ? "Eine schwere Schwangerschaft" : "Ein Kind kommt"),
+        text: second ? `Lena ist 34, das zweite Kind kommt. Wieder die Frage: Wer bleibt wie lange zu Hause?` :
+          (ev.comp ? `Lena ist schwanger. Ab dem fünften Monat verhängt die Ärztin ein Beschäftigungsverbot – Lena bekommt weiter ihr Gehalt, aber das große Projekt übernimmt Lukas. Das Kind kommt fünf Wochen zu früh. Lena hat 12 Wochen Mutterschutz und braucht lange, um sich zu erholen.` :
+            `Lena ist schwanger. Nach der Geburt hat sie 8 Wochen Mutterschutz. Sie stillt, schläft kaum, und der Körper braucht Zeit. Jetzt müssen Lena und Jonas das Elterngeld aufteilen: ${rules.total} Monate gibt es insgesamt${rules.res ? `, ${rules.res} davon sind für jeden Elternteil reserviert` : ", 2 davon nur, wenn Jonas mindestens 2 nimmt"}.`),
+        chat: [["Elterngeldstelle", `Lena bekommt etwa ${eur(egMon(nL))} im Monat, Jonas etwa ${eur(egMon(nJ))}.${d.stk === "III/V" && pol.stkl !== "faktor" ? " (Lenas Betrag wird aus ihrem Netto in Steuerklasse V berechnet.)" : ""}`], ["Jonas", "Wenn ich lange raus bin, gibt mein Chef das Projekt ab. Und wir wollen doch die Wohnung …"]],
+        options, key,
+        after: dec => { const o = lo.find(x => x.id === dec[key]); return { text: `Lena nimmt ${o.L} Monate, Jonas ${o.J}.`, chat: second ? [] : [["Lukas", `Wir haben auch ein Baby! Ich nehm die ${rules.res || 2} Monate, meine Frau den Rest. Dann bin ich wieder voll da 💪`]] }; },
+        why: second ? null : { h: "3,8 Monate gegen 14,9 Monate", p: "Väter planten 2025 im Schnitt 3,8 Monate Elterngeld, Mütter 14,9 Monate. Ein Grund ist Geld: Wer mehr verdient, verliert mehr, wenn er zu Hause bleibt. Jeder dritte Vater bekam 2024 den Höchstbetrag – bei Müttern nur jede achte. Die Bundesregierung hat am 13.11.2026 eine Reform beschlossen (4 + 4 reservierte Monate, erst 80 %, dann 50 %, höchstens 1.900 €); Bundestag und Bundesrat müssen noch zustimmen.", src: "Destatis / Statistikportal (Elterngeld 2024 und 2025); Bundesregierung, Kabinettsbeschluss 13.11.2026" }
+      };
+    }
+    case "kita": {
+      const place = pol.kita !== "heute" ? "ganztag" : ev.kita;
+      const txt = { ganztag: "Glück gehabt: Es gibt einen Ganztagsplatz in der Krippe (8 Stunden).", teil: "Es gibt einen Krippenplatz – aber nur 25 Stunden pro Woche. Für mehr Stunden braucht ihr zusätzlich eine Tagesmutter (rund 400 € im Monat).", keiner: "Kein Krippenplatz bis zum zweiten Geburtstag. Eine Tagesmutter würde 650 € im Monat kosten." }[place];
+      const keys = ["a", "b", "c", "d"].concat(place === "keiner" ? ["e"] : []);
+      const S0b = sim({ ...d, care: "a" });
+      const options = keys.map(k => {
+        const s = sim({ ...d, care: k }), rows = s.hh.filter(x => x.age >= 32 && x.age <= 34), L = at(s.lena, 33);
+        const delta = rows.reduce((a, x) => a + x.income - x.out, 0) / rows.length / 12;
+        const stress = CARE[k].stress;
+        return { v: k, t: CARE[k].t, d: "", pv: [
+          `<span>Familienkasse: <b class="${delta < 0 ? "gapc" : ""}">${delta >= 0 ? "+" : "−"}${eur(Math.abs(delta))}</b>/Monat</span>`,
+          `<span>Lenas Lohnzettel: ${eur(L.net)}</span>`,
+          `<span>Betreuung: ${eur(at(s.hh, 33).kitaCost / 12)}/Monat</span>`,
+          `<span>Zeitdruck: ${stress >= 75 ? "<b class='gapc'>sehr hoch</b>" : stress >= 55 ? "hoch" : "mittel"}</span>`].join("") };
+      });
+      return {
+        title: "Zurück in den Job – aber wie?",
+        text: `Das Kind ist ein Jahr alt. ${txt} Jonas ist Projektleiter: Teilzeit in Führung gibt es in seiner Firma nicht, und abends wird es oft spät. Wie teilt ihr euch die Arbeit auf?`,
+        chat: [["Lena", "Wenn ich 9 Stunden mehr arbeite, bleibt von meinem Netto in Klasse V kaum was übrig – und dann noch die Tagesmutter …", true], ["Jonas", "Wir müssen schauen, dass wir unseren Lebensstandard halten. Und die Wohnung!"]],
+        options, key: "care",
+        after: dec => ({ text: `Ab jetzt: ${CARE[dec.care].t}.`, chat: [["Lukas", "Bin wieder voll im Job. Meine Frau macht erst mal halbtags – passt für uns."]] }),
+        why: { h: "Die Kinderstrafe", p: "Nach der Geburt des ersten Kindes sinkt das Einkommen von Müttern in Deutschland langfristig um rund 61 % gegenüber dem Verlauf ohne Kind – bei Vätern ändert sich fast nichts. Das ist einer der höchsten Werte unter vergleichbaren Ländern (Dänemark: 21 %). 2025 arbeiteten 49 % der Frauen in Teilzeit, aber nur 12 % der Männer. Das Ehegattensplitting verstärkt das: Jeder zusätzliche Euro der Zweitverdienerin wird mit dem hohen Steuersatz des Paares belastet.", src: "Kleven et al., AEA Papers and Proceedings 2019; Destatis 2025; DIW Wochenbericht 41/2020" }
+      };
+    }
+    case "lead": {
+      const s1 = sim({ ...d, lead: "yes" }), s0 = sim({ ...d, lead: "no" });
+      return {
+        title: `Die große Stelle: ${J.p2.t}`,
+        text: `Lena ist 36. Die ${J.p2.t} wird frei – Lena ist eigentlich die Beste dafür. Aber: nur in Vollzeit, Besprechungen bis 18 Uhr, Erreichbarkeit am Wochenende. Das Kind geht in den Kindergarten (in Niedersachsen bis 8 Stunden beitragsfrei).`,
+        chat: [["Chefin", "Ehrlich, Lena: In Teilzeit kann ich niemanden auf die Stelle setzen. Das versteht oben keiner."], ["Jonas", "Wenn du das machst, kann ich abends nicht mehr so lange bleiben …"]],
+        options: [
+          { v: "yes", t: `Ja – ${J.p2.t} in Vollzeit`, d: `+${Math.round((J.p2.f - 1) * 100)} % Gehalt. Zeitdruck: sehr hoch.`, pv: `<span>Lena dann: ${eur(at(s1.lena, 37).w)} brutto</span>` },
+          { v: "no", t: at(s0.lena, 35).h < 39 ? "Nein – Teilzeit behalten" : "Nein – keine Leitung", d: "Die Stelle geht an jemand anderen.", pv: `<span>Lena bleibt bei: ${eur(at(s0.lena, 37).w * at(s0.lena, 37).h / 39)} brutto</span>` }],
+        key: "lead",
+        after: dec => ({ text: dec.lead === "yes" ? "Lena wird Chefin. Jonas geht ab jetzt pünktlich – und merkt zum ersten Mal, wie viel Lena bisher abgefangen hat." : `Die Stelle bekommt Lukas.`, chat: [["Lukas", dec.lead === "yes" ? "Glückwunsch, Chefin! Ich hab die Parallelstelle bekommen 🎉" : `Ich bin jetzt ${J.p2.t}! Ehrlich, Lena, du wärst genauso gut gewesen.`]] }),
+        why: { h: "Gierige Jobs", p: "Die Ökonomin Claudia Goldin (Nobelpreis 2023) zeigt: Viele gut bezahlte Jobs belohnen überproportional, wer jederzeit verfügbar ist. Wer 50 Stunden präsent ist, verdient deutlich mehr als doppelt so viel wie jemand mit 25. Für Paare ist es dann „vernünftig“, dass einer den gierigen Job macht und die andere den flexiblen. Das Muster ist rational – und es trifft meist die Frau.", src: "Claudia Goldin: Career and Family (2021); Nobelpreis Wirtschaftswissenschaften 2023" }
+      };
+    }
+    case "back": {
+      const can = J.rueck || pol.rueck === "alle";
+      const cur = at(sim().lena, 39).h;
+      const mk = v => { const s = sim({ ...d, back: v }); return at(s.lena, 41); };
+      return {
+        title: "Das Kind kommt in die Schule",
+        text: `Lena ist 40. Das Kind geht in die Grundschule mit Ganztag. Lena arbeitet zurzeit ${Math.round(cur)} Stunden. ${cur < 39 ? "Will sie wieder mehr arbeiten?" : "Bleibt es dabei?"}${!can && cur < 39 ? ` <b>Aber:</b> Ihr Betrieb hat 38 Beschäftigte. Eine Vollzeitstelle ist nicht frei, und ein Recht auf Rückkehr (Brückenteilzeit) gibt es erst ab 46 Beschäftigten.` : ""}`,
+        chat: !can ? [["Personalabteilung", "Wir melden uns, wenn eine Stelle frei wird."]] : [["Jonas", "Ich bin jetzt wieder voll da – mach, was für dich passt."]],
+        options: [
+          { v: "same", t: `Bei ${Math.round(cur)} Stunden bleiben`, d: "", pv: `<span>${eur(mk("same").w * mk("same").h / 39)} brutto</span>` },
+          ...(cur === 30 ? [] : [{ v: "30", t: cur > 30 ? "Auf 30 Stunden reduzieren" : "Auf 30 Stunden erhöhen", d: !can && cur < 30 ? "Nicht möglich – keine Stelle frei." : "", dis: !can && cur < 30, pv: `<span>${eur(mk("30").w * mk("30").h / 39)} brutto</span>` }]),
+          ...(cur >= 39 ? [] : [{ v: "full", t: "Zurück in Vollzeit", d: !can ? "Nicht möglich – keine Stelle frei." : "", dis: !can, pv: `<span>${eur(mk("full").w * mk("full").h / 39)} brutto</span>` }])],
+        key: "back",
+        after: dec => ({ text: `Lena arbeitet ab jetzt ${Math.round(at(sim().lena, 41).h)} Stunden.`, chat: [["Lukas", `Bin jetzt ${J.p3.t}. Verrückt, wie schnell die Zeit vergeht.`]] }),
+        why: { h: "Die Teilzeitfalle", p: "Seit 2019 gibt es die Brückenteilzeit: Wer befristet reduziert, darf danach zurück. Sie gilt aber erst in Betrieben mit mehr als 45 Beschäftigten, und bis 200 Beschäftigten nur für einen Teil der Belegschaft. Wer früher unbefristet in Teilzeit gegangen ist, hat kein Rückkehrrecht – der Betrieb muss Wünsche nach mehr Stunden nur „bevorzugt berücksichtigen“.", src: "§§ 9, 9a Teilzeit- und Befristungsgesetz" }
+      };
+    }
+    case "exh": {
+      const why = d.lead === "yes" && d.care === "d" ? "Vollzeit mit kleinem Kind und dann die Leitungsstelle" : d.lead === "yes" ? "die Leitungsstelle in Vollzeit" : "beide in Vollzeit mit kleinem Kind";
+      const net = v => sim({ ...d, exh: v }).hh.filter(x => x.age >= 38 && x.age < 42).reduce((a, x) => a + x.income - x.kitaCost - x.hilfe, 0) / 48;
+      const mk = v => net(v) - net("none");
+      const cost = v => { const x = mk(v); return `<span>Kostet die Familie: <b class="gapc">${x <= 0 ? "−" : "+"}${eur(Math.abs(x))}</b> im Monat in den nächsten Jahren</span>`; };
+      return {
+        title: "Es geht nicht mehr",
+        text: `Lena ist 38. Seit Jahren läuft alles auf Kante: ${why}. Dazu Kita-Infekte, Elternabende, Einkäufe, Arzttermine – das meiste davon organisiert Lena. Im Februar bricht sie im Büro zusammen. Diagnose: Erschöpfung. Lena ist vier Monate krankgeschrieben. Nach sechs Wochen zahlt der Arbeitgeber nicht mehr, es gibt nur noch Krankengeld (70 % des Bruttos). Als sie zurückkommt, ist klar: So kann es nicht weitergehen.`,
+        chat: [["Ärztin", "Wenn sich nichts ändert, sitzen Sie in einem Jahr wieder hier."], ["Jonas", "Ich hab nicht gemerkt, wie viel du nebenher gemacht hast."]],
+        options: [
+          { v: "hilfe", t: "Haushaltshilfe und Babysitterin bezahlen", d: "Rund 900 € im Monat, bis das Kind 13 ist. Beide behalten ihre Stellen.", pv: cost("hilfe") },
+          { v: "lena", t: "Lena reduziert auf 30 Stunden", d: d.lead === "yes" ? "Die Leitungsstelle ist dann weg – dauerhaft." : "Lena verdient weniger.", pv: cost("lena") },
+          { v: "jonas", t: "Jonas reduziert auf 32 Stunden", d: "Teilzeit in Führung gibt es bei ihm nicht: Die Projektleitung ist weg.", pv: cost("jonas") }],
+        key: "exh",
+        after: dec => ({ text: { hilfe: "Ab jetzt kommt zweimal die Woche Frau Kowalski. Das kostet – aber Lena kann durchatmen.", lena: "Lena reduziert. Ihre Leitungsstelle übernimmt jemand anderes – Teilzeit in Führung „geht bei uns nicht“.", jonas: "Jonas reduziert. Sein Chef gibt die Projektleitung ab. In der Kantine wird getuschelt." }[dec.exh], chat: [["Lukas", "Krass, gute Besserung! Bei uns läuft's, meine Frau hält mir zu Hause den Rücken frei."]] }),
+        why: { h: "Die unsichtbare zweite Schicht", p: "Frauen leisten in Deutschland 43,8 % mehr unbezahlte Arbeit als Männer – rund 30 Stunden pro Woche gegenüber 21 Stunden bei Männern. Wer Vollzeit arbeitet und trotzdem den Großteil der Familienarbeit macht, arbeitet doppelt. Kinderkrankentage gibt es 2026 für 15 Arbeitstage pro Kind und Elternteil – in den ersten Kita-Jahren reicht das oft nicht.", src: "Destatis, Zeitverwendungserhebung 2022; Bundesgesundheitsministerium, Kinderkrankengeld 2026" }
+      };
+    }
+    case "sep": {
+      const a = G.ev.sepAge, can = J.rueck || pol.rueck === "alle";
+      const hNow = at(sim({ ...d, sepH: "same" }).lena, a).h;
+      const mk = v => { const s = sim({ ...d, sepH: v }), x = at(s.hh, a + 1), L = at(s.lena, a + 1); return { inc: x.income / 12, d: (x.income - x.out) / 12, jf: x.jonasFree / 12, h: L.h }; };
+      const pre = at(sim({ ...d, sepH: "same" }).hh, a - 1);
+      const kidsN = G.mode === "voll" ? 2 : 1;
+      const line = v => { const x = mk(v); return `<span>Lena und ${kidsN > 1 ? "Kinder" : "Kind"}: <b>${eur(x.inc)}</b> im Monat – <b class="gapc">${eur(x.inc / (1 + kidsN))} pro Kopf</b></span><span>Jonas allein: <b>${eur(x.jf)}</b></span>`; };
+      const ops = [{ v: "same", t: `Bei ${Math.round(hNow)} Stunden bleiben`, d: "", pv: line("same") }];
+      if (hNow < 30) ops.push({ v: "30", t: "Auf 30 Stunden erhöhen", d: can ? "" : "Nicht möglich – keine Stelle frei, kein Rückkehrrecht.", dis: !can, pv: can ? line("30") : "" });
+      if (hNow < 39) ops.push({ v: "full", t: "Zurück in Vollzeit", d: can ? "" : "Nicht möglich – keine Stelle frei, kein Rückkehrrecht.", dis: !can, pv: can ? line("full") : "" });
+      return {
+        title: "Lena und Jonas trennen sich",
+        text: `Lena ist ${a}. Nach ${a - 29} Jahren Ehe ist es vorbei – ohne großen Streit, sie haben sich einfach auseinandergelebt. ${G.mode === "voll" ? "Die Kinder bleiben" : "Das Kind bleibt"} bei Lena. Bisher hatte die Familie zusammen ${eur(pre.income / 12)} im Monat. Jetzt gilt: Kein Ehegattensplitting mehr, Lena bekommt Steuerklasse II. Jonas zahlt Kindesunterhalt nach der Düsseldorfer Tabelle und zwei Jahre lang etwas Unterhalt an Lena – danach muss sie für sich selbst sorgen. Das Ersparte wird geteilt${sim().flatBought ? ", die Wohnung verkauft" : ""}.`,
+        chat: [["Jonas", "Ich zahl natürlich für das Kind. Aber ich muss ja jetzt auch eine eigene Wohnung bezahlen."], ["Lena", "Ich hab all die Jahre zurückgesteckt – und jetzt?", true]],
+        options: ops, key: "sepH",
+        after: dec => { const x = mk(dec.sepH); return { text: `Lena arbeitet jetzt ${Math.round(x.h)} Stunden. Sie hat für sich und ${kidsN > 1 ? "die Kinder" : "das Kind"} ${eur(x.inc)} im Monat, also ${eur(x.inc / (1 + kidsN))} pro Person. Jonas hat für sich allein ${eur(x.jf)}.`, chat: [["Lukas", "Das tut mir echt leid, Lena. Sag Bescheid, wenn ich was tun kann."]] }; },
+        why: { h: "Wer zurücksteckt, trägt das Risiko", p: "Von den 1992 geschlossenen Ehen waren nach 25 Jahren 393 von 1.000 geschieden. 2025 waren bei 51,7 % der Scheidungen minderjährige Kinder betroffen. Seit der Unterhaltsreform 2008 gilt: Nach der Scheidung muss jeder grundsätzlich selbst für sich sorgen – Unterhalt für den Ex-Partner gibt es nur noch begrenzt. Ein Ausgleich passiert bei der Rente: Beim Versorgungsausgleich werden die Rentenansprüche aus der Ehezeit geteilt.", src: "Destatis, Pressemitteilungen 2018 und Nr. 220 vom 26.06.2026; § 1569 BGB; Versorgungsausgleichsgesetz; Düsseldorfer Tabelle 2026" }
+      };
+    }
+    case "pflege": {
+      const mk = v => sim({ ...d, pflege: v });
+      const net = v => mk(v).hh.filter(x => x.age >= 50 && x.age < 55).reduce((a, x) => a + x.income - x.kitaCost - x.hilfe, 0) / 60;
+      const m = v => net(v) - net("none");
+      const cost = v => { const x = m(v); return x < 0 ? `<span>Kostet ${sepd ? "Lena" : "die Familie"}: <b class="gapc">−${eur(Math.abs(x))}</b> im Monat, solange die Mutter Pflege braucht</span>` : `<span>Geld: ±0 – das Pflegegeld gleicht den Lohnausfall ungefähr aus. Was fehlt: Zeit, Karriere, Rente.</span>`; };
+      const sepd = G.ev.sep && G.ev.sepAge <= 50;
+      return {
+        title: "Lenas Mutter braucht Hilfe",
+        text: `Lena ist 50. Ihre Mutter hat einen Schlaganfall und bekommt Pflegegrad 3. Für die nächsten Jahre braucht sie jeden Tag Hilfe. Wer übernimmt das?`,
+        chat: [["Lukas", "Mein Vater ist auch pflegebedürftig. Meine Schwester hat reduziert, die kümmert sich."]].concat(sepd ? [] : [["Jonas", "Ich kann ja schlecht deine Mutter waschen …"]]),
+        options: [
+          { v: "reduce", t: "Lena reduziert auf 20 Stunden und pflegt", d: `Pflegegeld rund 600 €/Monat, Pflege bringt etwas Rente.${d.lead === "yes" ? " Die Leitungsstelle ist dann weg." : ""}`, pv: cost("reduce") },
+          { v: "dienst", t: "Pflegedienst und Tagespflege", d: "Eigenanteil rund 900 €/Monat. Lena koordiniert nebenher.", pv: cost("dienst") },
+          sepd ? { v: "jonas", t: "Jonas fragen", d: "Ihr lebt getrennt. Jonas sagt: „Das ist deine Mutter.“", dis: true } : { v: "jonas", t: "Jonas reduziert auf 30 Stunden", d: "Er verdient mehr – die Familie verliert mehr.", pv: cost("jonas") }],
+        key: "pflege",
+        after: dec => ({ text: { reduce: "Lena pflegt fünf Jahre lang. Danach kehrt sie zurück – aber nicht mehr auf eine Leitungsstelle.", dienst: "Der Pflegedienst kommt zweimal am Tag. Lena koordiniert, telefoniert, springt ein. Ihr Gehalt bleibt.", jonas: "Jonas reduziert. Seine Kollegen schauen komisch. Er findet es überraschend schön, Zeit mit der Schwiegermutter zu haben." }[dec.pflege], chat: [] }),
+        why: { h: "Die zweite Sorgearbeitswelle", p: "Angehörige werden in Deutschland überwiegend zu Hause gepflegt, und meist übernehmen Frauen diese Arbeit – oft genau in den Jahren, in denen sie beruflich noch einmal durchstarten könnten. Es gibt Pflegezeit (bis 6 Monate Freistellung) und Familienpflegezeit (bis 24 Monate Reduktion auf mindestens 15 Stunden) – aber ohne Lohnersatz, nur mit einem zinslosen Darlehen.", src: "Pflegezeitgesetz, Familienpflegezeitgesetz; Pflegegeld Pflegegrad 3: 599 €/Monat" }
+      };
+    }
+  }
+}
+
+function viewRound() {
+  const R = rounds(), r = R[G.ri];
+  if (G.act === 4 && r === "start") { G.ri++; return viewRound(); }
+  const age = ageOf(r); showTop(G.phase === "done" ? age : Math.max(JOBS[G.job].start, age - 1)); setActs();
+  const sc = scene(r), d = curDec();
+  const cur = d[sc.key];
+  const ask = G.phase !== "done";
+  const S = sim();
+  const hh = at(S.hh, age);
+  let pick = cur;
+  if (sc.options.length === 1) pick = sc.options[0].v;
+  if (!sc.options.some(o => o.v === pick && !o.dis)) pick = (sc.options.find(o => !o.dis) || sc.options[0]).v;
+  const sepNow = G.ev.sep && (age > G.ev.sepAge || (age === G.ev.sepAge && !ask));
+  app.innerHTML = `<div class="scene" style="padding-top:18px">
+    <div>
+      <p class="when">${G.act === 4 ? "Lena 2.0 · " : ""}Phase ${R.indexOf(r) + (G.act === 4 ? 0 : 1)} von ${R.length - (G.act === 4 ? 1 : 0)} · Lena ist ${age} · ${yearOf(age)}</p>
+      <h2>${sc.title}</h2>
+      <p>${sc.text}</p>
+      <div class="chat">${sc.chat.map(c => `<div class="bub ${c[2] ? "r" : ""}"><b>${esc(c[0])}</b>${esc(c[1])}</div>`).join("")}</div>
+      ${G.act === 4 ? hintBox(r, sc) : ""}
+      <div id="dec"></div>
+    </div>
+    <aside class="side">
+      <div class="card"><b>${sepNow ? "Lena allein mit Kind" : "Familie Lena &amp; Jonas"}</b>
+        ${(() => { const sv0 = at(S.hh, Math.max(age - 1, JOBS[G.job].start)).savings; return `<p class="small" style="margin:6px 0 2px">${sv0 < 0 ? "Schulden (Dispo, Kredit)" : sepNow ? "Lenas Erspartes" : "Familienkasse (Erspartes)"}</p>
+        <div class="big ${sv0 < 0 ? "gapc" : ""}" style="font-size:26px" id="kasse">${sv0 < 0 ? "−" : ""}${eur(Math.abs(sv0))}</div>`; })()}
+        ${S.flatBought && S.flatBought < age ? `<p class="small" style="margin:8px 0 2px">${S.flatSold && sepNow ? "Die Wohnung wurde bei der Trennung verkauft." : `Eigentumswohnung gekauft mit ${S.flatBought} ✓`}</p>` : `<p class="small" style="margin:8px 0 2px">Ziel Eigentumswohnung: 70.000 € Eigenkapital bis 40</p>
+        <div class="meter"><i style="width:${Math.min(100, Math.max(0, at(S.hh, Math.max(age - 1, JOBS[G.job].start)).savings / 700))}%"></i></div>`}
+        <p class="small" style="margin:8px 0 2px">Zeitdruck im Alltag</p>
+        <div class="meter ${hh.stress >= 75 ? "hot" : ""}"><i style="width:${hh.stress}%"></i></div>
+      </div>
+      <div class="card"><b>Die Schere</b> <span class="sub small">· verdient bisher</span><div class="fig" style="min-height:190px"><svg id="sc" role="img" aria-label="Lebenseinkommen von Lena und Lukas bis heute"></svg></div></div>
+    </aside></div>`;
+  scissors(document.getElementById("sc"), S, age, false);
+  const box = document.getElementById("dec");
+  if (ask) {
+    box.innerHTML = `<div class="opts" id="opts">${sc.options.map((o, i) => `<button type="button" class="opt" data-i="${i}" aria-pressed="${o.v === pick}" ${o.dis ? "disabled" : ""}><span class="t">${o.t}</span>${o.d ? `<span class="d">${o.d}</span>` : ""}${o.pv ? `<span class="pv">${o.pv}</span>` : ""}</button>`).join("")}</div>
+      <button class="btn solid" id="ok">Entscheiden</button>`;
+    let sel = pick;
+    document.getElementById("opts").onclick = e => { const b = e.target.closest("[data-i]"); if (!b || b.disabled) return; sel = sc.options[+b.dataset.i].v; document.querySelectorAll("#opts .opt").forEach(x => x.setAttribute("aria-pressed", x === b)); };
+    document.getElementById("ok").onclick = () => {
+      const o = sc.options.find(x => x.v === sel && !x.dis) || sc.options.find(x => !x.dis);
+      curDec()[sc.key] = o.v; G.phase = "done"; go(viewRound);
+    };
+  } else {
+    const a = sc.after(d);
+    box.innerHTML = `<div class="card res"><b>${sc.options.find(o => o.v === d[sc.key])?.t || ""}</b><p>${a.text}</p>
+      <div class="chat">${a.chat.map(c => `<div class="bub"><b>${esc(c[0])}</b>${esc(c[1])}</div>`).join("")}</div></div>
+      ${sc.why && G.act === 1 ? `<div class="card why"><h3>Warum? ${sc.why.h}</h3><p>${sc.why.p}</p><p class="src">Quelle: ${sc.why.src}</p></div>` : ""}
+      <button class="btn solid" id="next">Weiter</button>`;
+    document.getElementById("next").onclick = () => { G.ri++; G.phase = "ask"; route(); };
+  }
+}
+function hintBox(r, sc) {
+  // Lena 2.0: Was rechnet sich jetzt?
+  if (!["birth", "child2", "kita", "pflege", "exh", "sep"].includes(r)) return "";
+  const key = sc.key, d = curDec();
+  const win = r === "birth" ? [31, 31] : r === "child2" ? [34, 34] : r === "kita" ? [32, 34] : r === "exh" ? [38, 41] : r === "sep" ? [G.ev.sepAge, G.ev.sepAge + 3] : [50, 54];
+  let best = null;
+  for (const o of sc.options) { if (o.dis) continue; const s = sim({ ...d, [key]: o.v }); const rows = s.hh.filter(x => x.age >= win[0] && x.age <= win[1]); const v = rows.reduce((a, x) => a + x.income - x.out, 0) + (key.startsWith("leave") ? at(s.jonas, win[1] + 2).g * 3 : 0); if (!best || v > best.v) best = { o, v }; }
+  const prev = G.dec[key];
+  if (!best) return "";
+  return `<div class="card" style="border-color:var(--lena)"><b>Unter deinen neuen Regeln</b><p class="small" style="margin:4px 0 0">Beim letzten Mal hast du gewählt: <b>${esc(sc.options.find(o => o.v === prev)?.t || "–")}</b>. Finanziell am günstigsten für die Familie ist jetzt: <b>${esc(best.o.t)}</b>.</p></div>`;
+}
+
+/* ---------- Rentenbescheid ---------- */
+function viewRente() {
+  showTop(66);
+  const S = sim(), s = summary(S);
+  const epJ = S.jonas.reduce((a, r) => a + r.ep, 0);
+  app.innerHTML = `<section style="padding-top:18px">
+    <p class="when">Lena ist 67 · ${yearOf(67)} · Ende von Akt 1</p>
+    <h2>Post von der Rentenversicherung</h2>
+    <div class="two">
+      <div class="card"><b class="lena">Lena</b><div class="big lena">${eur(s.renteL)}</div><p class="small">Rente im Monat (brutto, in heutigen Euro) · ${s.epL.toFixed(1).replace(".", ",")} Rentenpunkte</p></div>
+      <div class="card"><b class="lukas">Lukas</b><div class="big lukas">${eur(s.renteK)}</div><p class="small">gleicher Abschluss, gleicher Beruf · ${s.epK.toFixed(1).replace(".", ",")} Rentenpunkte</p></div>
+    </div>
+    <div class="card"><div class="fig" style="min-height:300px"><svg id="sc" role="img" aria-label="Lebenseinkommen von Lena und Lukas bis 66"></svg></div></div>
+    <table class="card" style="padding:0"><thead><tr><th></th><th class="n lena">Lena</th><th class="n lukas">Lukas</th><th class="n gapc">Lücke</th></tr></thead><tbody>
+      <tr><td>Stundenlohn mit 50</td><td class="n">${s.h50L.toFixed(2).replace(".", ",")} €</td><td class="n">${s.h50K.toFixed(2).replace(".", ",")} €</td><td class="n gapc">${pct(s.hourGap)}</td></tr>
+      <tr><td>Lebenseinkommen (brutto)</td><td class="n">${keur(s.lifeL)}</td><td class="n">${keur(s.lifeK)}</td><td class="n gapc">${pct(s.lifeGap)}</td></tr>
+      <tr><td>Rente im Monat</td><td class="n">${eur(s.renteL)}</td><td class="n">${eur(s.renteK)}</td><td class="n gapc">${pct(s.renteGap)}</td></tr>
+    </tbody></table>
+    ${famCard(S, s, epJ)}
+    <div class="card why"><h3>Warum? Drei Lücken, eine Ursache</h3><p>Der Gender Pension Gap lag 2025 bei 24,2 %, wenn man Hinterbliebenenrenten mitzählt. Zählt man nur die eigenen Ansprüche, bekommen Frauen ab 65 rund 36 % weniger als Männer. Zum Vergleich: Der Gender Pay Gap beim Stundenlohn lag bei 16 %. Kleine Unterschiede beim Stundenlohn werden über Teilzeit und Auszeiten zu großen Unterschieden im Lebenseinkommen – und im Alter.</p><p class="src">Quelle: Destatis, Gender Pension Gap 2025; Pressemitteilung Nr. 453 vom 16.12.2025</p></div>
+    <button class="btn solid" id="next">Akt 2: Warum ist das so?</button></section>`;
+  scissors(document.getElementById("sc"), S, 66, true);
+  document.getElementById("next").onclick = () => { G.act = 2; G.ri = 0; go(viewWhy); };
+}
+
+function famCard(S, s, epJ) {
+  if (S.sepAge != null) {
+    return `<div class="card"><b>Lena allein</b><p>Lena und Jonas haben sich mit ${S.sepAge} getrennt. Lena lebt von ihrer eigenen Rente: <b>${eur(s.renteL)}</b>. Darin stecken ${s.va >= 0 ? "+" : "−"}${Math.abs(s.va).toFixed(1).replace(".", ",")} Rentenpunkte aus dem Versorgungsausgleich, also ${eur(Math.abs(s.va) * K.RW)} im Monat, die ${s.va >= 0 ? "Jonas an Lena abgeben musste" : "Lena an Jonas abgeben musste"}. Jonas bekommt ${eur(epJ * K.RW - s.va * K.RW)}.</p></div>`;
+  }
+  // Was wäre, wenn …?
+  const alt = simulate(G.job, { ...curDec(), sepH: "full" }, { ...G.ev, sep: true, sepAge: 46 }, curPol(), opts());
+  const sa = summary(alt), x = at(alt.hh, 47), pre = at(S.hh, 45);
+  return `<div class="card"><b>Und die Familie?</b><p>Zusammen bekommen Lena und Jonas ${eur(s.renteL + epJ * K.RW)} Rente. ${s.flat ? `Die Eigentumswohnung haben sie mit ${s.flat} gekauft.` : "Die Eigentumswohnung hat nicht geklappt – das Eigenkapital hat bis 40 nicht gereicht."} Solange sie zusammenbleiben, merkt Lena die Lücke kaum.</p></div>
+    <div class="card why"><h3>Was wäre, wenn …? Trennung mit 46</h3><p>Lena und Jonas sind zusammengeblieben. Aber was, wenn nicht? Angenommen, sie hätten sich mit 46 getrennt und Lena hätte versucht, wieder Vollzeit zu arbeiten:</p>
+      <table><tbody>
+        <tr><td>Geld im Monat vorher (Familie)</td><td class="n">${eur(pre.income / 12)}</td></tr>
+        <tr><td>Lena und Kind danach</td><td class="n">${eur(x.income / 12)}</td></tr>
+        <tr><td>Jonas allein danach</td><td class="n">${eur(x.jonasFree / 12)}</td></tr>
+        <tr><td>Lenas Rente</td><td class="n">${eur(sa.renteL)} <span class="sub">(mit Versorgungsausgleich)</span></td></tr>
+      </tbody></table>
+      <p class="src">Modellrechnung; Kindesunterhalt nach Düsseldorfer Tabelle 2026, Steuerklasse II, Aufstockungsunterhalt zwei Jahre.</p></div>`;
+}
+
+/* ---------- Akt 2 ---------- */
+function viewWhy() {
+  showTop(66);
+  const D = decompose(G.job, G.dec, G.ev, POL0, opts()), base = D.base;
+  const tot = base.lifeK - base.lifeL, maxv = Math.max(...D.steps.map(s => s.life), 1);
+  const guessed = G.guess != null;
+  const hourParts = D.steps.map(s => s.hour);
+  const unexpl = Math.max(0, hourParts[0] + hourParts[1]);
+  app.innerHTML = `<section style="padding-top:18px">
+    <h2>Woher kommt Lenas Lücke?</h2>
+    <p>Lena hat über ihr Arbeitsleben <b class="gapc">${keur(tot)}</b> weniger verdient als Lukas – bei gleichem Abschluss, gleichem Beruf, gleichem Start. Das Spiel kann nachrechnen, wie viel davon auf welche Ursache zurückgeht. Vorher deine Einschätzung:</p>
+    <div class="card"><b>Was glaubst du: Welche Ursache kostet Lena am meisten?</b>
+      <div class="opts" id="gs">${D.steps.map((s, i) => `<button type="button" class="opt" data-i="${i}" aria-pressed="${G.guess === i}" ${guessed ? "disabled" : ""}><span class="t">${s.t}</span></button>`).join("")}</div></div>
+    <div id="rev"></div></section>`;
+  const reveal = () => {
+    const best = D.steps.reduce((b, s, i) => s.life > D.steps[b].life ? i : b, 0);
+    document.getElementById("rev").innerHTML = `
+      <div class="card res"><b>${G.guess === best ? "Richtig getippt." : `Du hast auf „${D.steps[G.guess].t}“ getippt.`}</b> Am meisten kostet Lena: <b>${D.steps[best].t}</b>.</div>
+      <div class="card"><b>Lebenseinkommen: So setzt sich die Lücke zusammen</b>
+        <div class="bars">${D.steps.map(s => `<div class="bar"><span>${s.t}</span><span class="tr"><i style="width:${Math.max(0, s.life / maxv * 100)}%"></i></span><span class="n">${keur(s.life)}</span></div>`).join("")}</div>
+        <p class="note">Schrittweise gerechnet: Erst wird der unerklärte Rest entfernt, dann bekommt Lena Lukas' Verhandlungsergebnis, dann seine Beförderungen, dann Vollzeit, dann keine längeren Auszeiten. Was übrig bleibt, wird den Auszeiten zugerechnet.</p></div>
+      <div class="card"><b>Und beim Stundenlohn?</b>
+        <p>Mit 50 verdient Lena pro Stunde <b class="gapc">${pct(base.hourGap)}</b> weniger als Lukas. Teilzeit selbst senkt den Stundenlohn in diesem Modell nicht – aber verpasste Beförderungen tun es (${pct(Math.max(0, hourParts[2]))}). Übrig bleiben <b>${pct(unexpl)}</b>, die sich nicht durch Position, Stunden oder Auszeiten erklären lassen: der unerklärte Rest und die Gehaltsverhandlung.</p>
+        <p>Genau so arbeitet das Statistische Bundesamt: Der <b>unbereinigte</b> Gender Pay Gap (2025: 16 %) vergleicht einfach alle Stundenlöhne. Der <b>bereinigte</b> (2025: 6 %) rechnet heraus, was sich durch Beruf, Branche, Arbeitszeit, Erfahrung oder Führungsposition erklären lässt. Der Rest ist nicht automatisch Diskriminierung, aber eine Obergrenze dafür.</p>
+        <p class="note">Quelle: Destatis, Pressemitteilung Nr. 453 vom 16.12.2025. Im Osten ist der unbereinigte Gap mit 5 % viel kleiner als im Westen (17 %), der bereinigte aber höher (Ost 9 %, West 6 %).</p></div>
+      <div class="card"><b>Dein Urteil: Welche Ursachen sind ungerecht?</b><p class="small sub">Es gibt kein Richtig oder Falsch. Begründe deine Wahl später in der Klasse – mit Gerechtigkeitsvorstellungen wie Leistungs-, Bedarfs- oder Chancengerechtigkeit.</p>
+        ${D.steps.map((s, i) => `<div class="judge"><span>${s.t}</span><div class="seg" data-j="${i}">${["gerecht", "kommt drauf an", "ungerecht"].map(v => `<button type="button" aria-pressed="${G.judge[i] === v}" data-v="${v}">${v}</button>`).join("")}</div></div>`).join("")}</div>
+      <button class="btn solid" id="next">Akt 3: Ändere die Regeln</button>`;
+    document.querySelectorAll(".judge .seg").forEach(sg => sg.onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; G.judge[sg.dataset.j] = b.dataset.v; sg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); save(); });
+    document.getElementById("next").onclick = () => { G.act = 3; go(viewKomm); };
+  };
+  document.getElementById("gs").onclick = e => { const b = e.target.closest("[data-i]"); if (!b || G.guess != null) return; G.guess = +b.dataset.i; save(); document.querySelectorAll("#gs .opt").forEach(x => { x.disabled = true; x.setAttribute("aria-pressed", x === b); }); reveal(); };
+  if (guessed) reveal();
+}
+
+/* ---------- Akt 3 ---------- */
+function viewKomm() {
+  topEl.hidden = false; setActs(); document.getElementById("cmp").innerHTML = "";
+  const levers = LEVERS.filter(l => l.basis || G.mode === "voll");
+  const openQ = new Set();
+  const render = () => {
+    const cost = polCost(G.pol), over = cost > BUDGET;
+    const re = reactions(G.pol);
+    const s0 = summary(simulate(G.job, G.dec, G.ev, POL0, opts())), s1 = summary(simulate(G.job, G.dec, G.ev, G.pol, opts()));
+    app.innerHTML = `<section style="padding-top:18px">
+      <h2>Die Kommission „Faire Löhne“</h2>
+      <p>Du sitzt jetzt für Hasestadt im Bundestag und leitest die Kommission. Ändere die Regeln so, dass Lenas Leben anders verlaufen könnte. Das Finanzministerium gibt dir <b>${BUDGET} Mrd. € pro Jahr</b> Spielraum. Was du durch eine Splitting-Reform einnimmst, kannst du ausgeben.</p>
+      <div class="two">
+        <div class="card"><b>Bilanz für den Staat pro Jahr</b><div class="big ${over ? "gapc" : ""}">${cost < 0 ? "+" : cost > 0 ? "−" : "±"}${Math.abs(cost).toLocaleString("de-DE")} Mrd. €</div><p class="small">${over ? `Zu teuer: Das Finanzministerium stoppt den Beschluss (Spielraum ${BUDGET} Mrd. €).` : cost < 0 ? "Dein Paket bringt dem Staat unterm Strich Geld." : `Noch ${(BUDGET - cost).toLocaleString("de-DE")} Mrd. € Spielraum.`}</p></div>
+        <div class="card"><b>Wirkung, wenn Lena alles genauso macht wie vorher</b><p class="small" style="margin:6px 0">Lücke im Lebenseinkommen: ${pct(s0.lifeGap)} → <b>${pct(s1.lifeGap)}</b><br>Stundenlohn mit 50: ${pct(s0.hourGap)} → <b>${pct(s1.hourGap)}</b><br>Rente: ${pct(s0.renteGap)} → <b>${pct(s1.renteGap)}</b></p><p class="note">Spannender ist, ob Lena und Jonas unter den neuen Regeln anders entscheiden – das findest du in Akt 4 heraus.</p></div>
+      </div>
+      ${levers.map(l => `<div class="card lev"><div class="lh"><b>${l.t}</b><button type="button" class="qb" data-q="${l.k}" aria-expanded="${openQ.has(l.k)}" aria-label="Erklärung: ${l.t}">?</button></div><div class="qi" ${openQ.has(l.k) ? "" : "hidden"}><p style="margin-top:0">${INFO[l.k][0]}</p><ul>${l.opts.map(o => `<li><b>${o.t}:</b> ${INFO[l.k][1][o.v]}</li>`).join("")}</ul></div><div class="seg" data-k="${l.k}">${l.opts.map(o => `<button type="button" data-v="${o.v}" aria-pressed="${G.pol[l.k] === o.v}">${o.t}<small>${o.cost ? (o.cost > 0 ? "kostet " : "bringt ") + Math.abs(o.cost).toLocaleString("de-DE") + " Mrd. €/Jahr" : "kostet den Staat nichts"}</small></button>`).join("")}</div></div>`).join("")}
+      <div class="card"><b>Stimmen aus Hasestadt</b>
+        <div class="bars">${GROUPS.map((g, i) => `<div class="grp"><span>${g.t}</span><span class="tr"><i style="width:${re.scores[i]}%"></i></span><span class="n">${re.scores[i]}</span></div>`).join("")}</div>
+        ${re.quotes.length ? re.quotes.map(q => `<p class="small" style="margin:6px 0">${esc(q)}</p>`).join("") : `<p class="small sub">Noch hast du nichts geändert.</p>`}
+        <p class="note">Zustimmung von 0 bis 100. Hinweise zur Wirklichkeit: Kosten und Mehreinnahmen sind gerundete Größenordnungen (Splitting nach IW Köln 2026: Realsplitting rund 8 Mrd. €, Individualbesteuerung rund 25–27 Mrd. €). Die Frist für die EU-Entgelttransparenzrichtlinie ist am 7. Juni 2026 abgelaufen; ein deutscher Gesetzentwurf lag im Herbst 2026 noch nicht vor.</p></div>
+      <button class="btn solid" id="go" ${over ? "disabled" : ""}>Beschließen und Lena ein zweites Leben geben</button></section>`;
+    document.querySelectorAll(".qb").forEach(q => q.onclick = () => { const k = q.dataset.q; openQ.has(k) ? openQ.delete(k) : openQ.add(k); const open = openQ.has(k); q.setAttribute("aria-expanded", open); q.parentElement.nextElementSibling.hidden = !open; });
+    document.querySelectorAll(".lev .seg").forEach(sg => sg.onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; G.pol[sg.dataset.k] = b.dataset.v; save(); const y = scrollY; render(); scrollTo(0, y); });
+    document.getElementById("go").onclick = () => { if (polCost(G.pol) > BUDGET) return; G.act = 4; G.ri = 0; G.phase = "ask"; G.dec2 = { ...G.dec }; if (G.pol.stkl === "faktor") G.dec2.stk = "IVF"; go(viewRound); };
+  };
+  render();
+}
+
+/* ---------- Abschlussblatt ---------- */
+function viewEnd() {
+  G.done = true; save();
+  topEl.hidden = false; setActs(); document.getElementById("cmp").innerHTML = "";
+  const s1 = summary(simulate(G.job, G.dec, G.ev, POL0, opts())), s2 = summary(simulate(G.job, G.dec2 || G.dec, G.ev, G.pol, opts()));
+  const S2 = simulate(G.job, G.dec2 || G.dec, G.ev, G.pol, opts());
+  const decTxt = d => {
+    const lo = leaveOptions(G.dec === d ? POL0 : G.pol, G.ev.comp ? 3 : 2);
+    return [JOBS[G.job].tarif ? null : `Verhandlung: ${{ accept: "Angebot angenommen", mid: "+2,5 % gefordert", high: "+5 % gefordert" }[d.nego]}`,
+      `${JOBS[G.job].p1.t}: ${d.p1 ? "ja" : "nein"}`, `Steuerklasse: ${d.stk === "IVF" ? "IV mit Faktor" : d.stk}`,
+      `Elterngeld: ${lo.find(o => o.id === d.leave)?.t}`, `Nach der Elternzeit: ${CARE[d.care].t}`,
+      G.mode === "voll" ? `2. Kind: ${lo.find(o => o.id === d.leave2)?.t}` : null,
+      `${JOBS[G.job].p2.t}: ${d.lead === "yes" ? "ja" : "nein"}`, `Ab 40: ${{ same: "Stunden behalten", "30": "30 Stunden", full: "Vollzeit" }[d.back]}`,
+      needExh(d) ? `Nach der Erschöpfung: ${{ hilfe: "Haushaltshilfe", lena: "Lena reduziert", jonas: "Jonas reduziert" }[d.exh || "hilfe"]}` : null,
+      G.ev.sep ? `Trennung mit ${G.ev.sepAge}: ${{ same: "Stunden behalten", "30": "auf 30 Stunden", full: "Vollzeit" }[d.sepH || "same"]}` : null,
+      `Pflege der Mutter: ${{ reduce: "Lena reduziert", dienst: "Pflegedienst", jonas: "Jonas reduziert" }[d.pflege]}`].filter(Boolean);
+  };
+  const levers = LEVERS.filter(l => l.basis || G.mode === "voll");
+  const polTxt = levers.map(l => `${l.t}: ${l.opts.find(o => o.v === G.pol[l.k]).t}`);
+  const steps = ["Unerklärter Rest", "Gehaltsverhandlung", "Verpasste Beförderungen", "Teilzeit", "Auszeiten (Elternzeit, Pflege)"];
+  const judgeTxt = steps.map((t, i) => `${t}: ${G.judge[i] || "–"}`);
+  const row = (t, a, b, c, f) => `<tr><td>${t}</td><td class="n">${f(a)}</td><td class="n">${f(b)}</td><td class="n">${f(c)}</td></tr>`;
+  const text = [`Lena & Lukas – Abschlussblatt (${G.kz})`, `Beruf: ${JOBS[G.job].name} · ${G.mode === "voll" ? "Vollversion" : "Basisversion"}`, "",
+    "Lena 1 (Regeln von heute):", ...decTxt(G.dec).map(x => "– " + x), "", "Mein Regelpaket:", ...polTxt.map(x => "– " + x), `Bilanz für den Staat: ${polCost(G.pol) <= 0 ? "+" : "−"}${Math.abs(polCost(G.pol))} Mrd. €/Jahr`, "",
+    "Lena 2.0:", ...decTxt(G.dec2 || G.dec).map(x => "– " + x), "",
+    `Lücke Stundenlohn mit 50: ${pct(s1.hourGap)} → ${pct(s2.hourGap)}`, `Lücke Lebenseinkommen: ${pct(s1.lifeGap)} → ${pct(s2.lifeGap)}`, `Lücke Rente: ${pct(s1.renteGap)} → ${pct(s2.renteGap)}`, "",
+    "Mein Urteil:", ...judgeTxt.map(x => "– " + x)].join("\n");
+  app.innerHTML = `<section style="padding-top:18px">
+    <h2>Abschlussblatt</h2><p class="sub">${esc(G.kz)} · ${esc(JOBS[G.job].name)} · ${G.mode === "voll" ? "Vollversion" : "Basisversion"}</p>
+    <div class="card"><div class="fig" style="min-height:280px"><svg id="sc" role="img" aria-label="Lebenseinkommen von Lena 2.0 und Lukas"></svg></div><p class="note">Die Schere für Lena 2.0 unter deinen Regeln.</p></div>
+    <div class="card" style="padding:6px 8px"><table><thead><tr><th></th><th class="n">Lena 1</th><th class="n lena">Lena 2.0</th><th class="n lukas">Lukas</th></tr></thead><tbody>
+      ${row("Stundenlohn mit 50", s1.h50L, s2.h50L, s2.h50K, v => v.toFixed(2).replace(".", ",") + " €")}
+      ${row("Lebenseinkommen", s1.lifeL, s2.lifeL, s2.lifeK, keur)}
+      ${row("Rente im Monat", s1.renteL, s2.renteL, s2.renteK, eur)}
+      <tr><td>Lücke Stundenlohn / Leben / Rente</td><td class="n gapc">${pct(s1.hourGap)} / ${pct(s1.lifeGap)} / ${pct(s1.renteGap)}</td><td class="n gapc">${pct(s2.hourGap)} / ${pct(s2.lifeGap)} / ${pct(s2.renteGap)}</td><td class="n">–</td></tr>
+      <tr><td>Eigentumswohnung</td><td class="n">${s1.flat ? "mit " + s1.flat : "nein"}</td><td class="n">${s2.flat ? "mit " + s2.flat : "nein"}</td><td class="n">–</td></tr>
+    </tbody></table></div>
+    <div class="two">
+      <div class="card"><b>Lena 1 · Regeln von heute</b><ul class="small">${decTxt(G.dec).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="card"><b class="lena">Lena 2.0 · deine Regeln</b><ul class="small">${decTxt(G.dec2 || G.dec).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    </div>
+    <div class="two">
+      <div class="card"><b>Dein Regelpaket</b> <span class="small sub">(${polCost(G.pol) <= 0 ? "bringt " : "kostet "}${Math.abs(polCost(G.pol)).toLocaleString("de-DE")} Mrd. €/Jahr)</span><ul class="small">${polTxt.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="card"><b>Dein Urteil aus Akt 2</b><ul class="small">${judgeTxt.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    </div>
+    <div class="card"><b>Für die Diskussion in der Klasse</b><ol>
+      <li>Vergleicht eure Ergebnisse über die Berufe hinweg: Hat Lenas Beruf etwas an der Lücke geändert – und warum?</li>
+      <li>Welche Entscheidung war für Lena und Jonas „vernünftig“? Für wen war sie es nicht?</li>
+      <li>Welcher Hebel hat am meisten bewirkt – weil er Geld bringt oder weil er Entscheidungen verändert?</li>
+      <li>Ist die Lücke ungerecht? Begründet mit Leistungs-, Bedarfs- und Chancengerechtigkeit, Freiheit und Folgen.</li></ol></div>
+    <div class="row"><button class="btn solid" id="cp">Ergebnis kopieren</button><button class="btn" id="new">Neues Spiel</button><span class="note" id="cpm"></span></div></section>`;
+  scissors(document.getElementById("sc"), S2, 66, true);
+  document.getElementById("cp").onclick = async () => { try { await navigator.clipboard.writeText(text); document.getElementById("cpm").textContent = "Kopiert – du kannst es z. B. in IServ einfügen."; } catch (e) { document.getElementById("cpm").textContent = "Kopieren nicht möglich – mach bitte einen Screenshot."; } };
+  document.getElementById("new").onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} G = null; viewStart(); };
+}
+
+viewStart();
+}
+</script>
+</body>
+</html>
