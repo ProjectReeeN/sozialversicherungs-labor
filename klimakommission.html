@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klimakommission</title>
+<meta name="claude:search" content="Ein Lernspiel für den Politikunterricht: Als Leitung einer Klimakommission entscheidest du vier Jahre lang über CO₂-Preis, Klimageld, Förderprogramme und Regeln. Ziel ist, den CO₂-Ausstoß zu senken und zugleich die Wahl 2030 zu gewinnen. Mit Schiebereglern, Zustimmungsbalken für sieben Bevölkerungsgruppen, Ereignissen und einem Wahlabend.">
+<style>
+/* VOICE: ernsthaft-spielerisch, wie eine Kabinettssitzung kurz vor der Wahl
+   IDEA: die Beschlussvorlage – ein Pult mit Hebeln, daneben das Lagebild der Republik
+   PICTURE: zwei Uhren – Klimakurve gegen den Zielpfad und Wahlbarometer
+   COLOUR and TYPE: tiefes Petrol als Leitfarbe, Signalrot für Verfehlen, Serif für Schlagzeilen, Systemschrift für Bedienung
+   LAYOUT: oben feste Lageleiste, darunter Pult links und Lagebild rechts, am Handy gestapelt */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f6f5,#0f1716);--card:light-dark(#ffffff,#16211f);--sunk:light-dark(#e7ecea,#1d2a28);
+ --ink:light-dark(#14211e,#e5eeeb);--ink2:light-dark(#4d5f5a,#9fb2ad);--line:light-dark(#cfd9d6,#2b3c39);
+ --acc:light-dark(#0b5d50,#4cc3a8);--acc-ink:light-dark(#ffffff,#0f1716);--acc-soft:light-dark(#dcefea,#183a34);
+ --red:light-dark(#c63b28,#ff7c66);--red-soft:light-dark(#fbe5e1,#3d2220);--amber:light-dark(#9a6408,#f0b44c);--amber-soft:light-dark(#fbefd8,#3a2d16);
+ --blue:light-dark(#2457b8,#86a8ff);--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.btn{appearance:none;font:inherit;font-weight:700;border:2px solid var(--acc);background:transparent;color:var(--acc);border-radius:999px;padding:10px 20px;min-height:46px;cursor:pointer}
+.btn.solid{background:var(--acc);color:var(--acc-ink)}.btn.quiet{border-color:var(--line);color:var(--ink2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.sub{color:var(--ink2)}.small{font-size:.9rem}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{display:inline-block;font-size:.82rem;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--sunk);color:var(--ink2)}
+.ok{color:var(--acc)}.bad{color:var(--red)}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:90px;resize:vertical}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.start{display:grid;gap:18px;padding-block:24px}
+.start .kicker{font-weight:700;color:var(--acc)}
+.start h1{font-family:var(--serif);font-size:clamp(2.4rem,7vw,4.2rem);letter-spacing:-.01em}
+.start .lede{font-family:var(--serif);font-size:clamp(1.15rem,2.6vw,1.45rem);max-width:44ch}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.goal{border-top:6px solid var(--acc)}.goal.vote{border-top-color:var(--blue)}
+.goal h3{font-size:1.15rem;margin-bottom:6px}
+.outcomes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:.92rem;margin-top:8px}
+.outcomes div{background:var(--sunk);border-radius:8px;padding:6px 10px}
+.mode{display:flex;flex-wrap:wrap;gap:8px}
+.mode button{flex:1 1 200px;appearance:none;font:inherit;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:48px}
+.mode button[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft)}
+.mode b{display:block}
+</style>
+<div class="wrap" id="app"></div>
+
+<style>
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:2px solid var(--ink);margin:-16px -16px 16px;padding:10px 16px;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px 16px;align-items:center}
+.bar .yr{font-family:var(--serif);font-weight:700;font-size:1.7rem}
+.gauge{display:grid;gap:2px}.gauge span{font-size:.78rem;color:var(--ink2);font-weight:700}
+.gauge b{font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.bar{grid-template-columns:repeat(3,minmax(0,1fr))}.bar .yr{grid-column:1/-1;font-size:1.3rem}}
+.event{display:grid;gap:6px;border-left:6px solid var(--amber);background:var(--amber-soft);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.event .k{font-size:.8rem;font-weight:800;color:var(--amber)}
+.event h2{font-family:var(--serif);font-size:clamp(1.35rem,3vw,1.8rem)}
+.grid{display:grid;gap:16px}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}.side{position:sticky;top:84px;max-height:calc(100vh - 96px);overflow:auto}}
+.cat{font-size:.8rem;font-weight:800;color:var(--acc);margin:16px 0 2px}
+.cat:first-child{margin-top:0}
+.param{padding:10px 0;border-top:1px solid var(--line)}
+.ph{display:flex;align-items:center;gap:8px}.ph label{font-weight:700;flex:1}
+.ph output{font-weight:800;color:var(--acc);white-space:nowrap;font-variant-numeric:tabular-nums}
+.q{appearance:none;width:32px;height:32px;flex:none;border-radius:50%;border:2px solid var(--acc);background:transparent;color:var(--acc);font-weight:800;cursor:pointer;padding:0}
+.q[aria-expanded=true]{background:var(--acc);color:var(--acc-ink)}
+.info{background:var(--acc-soft);border-radius:10px;padding:10px 12px;margin-top:6px;font-size:.93rem;display:grid;gap:4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--acc) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--card);border:4px solid var(--acc);margin-top:-10px}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--card);border:4px solid var(--acc)}
+.tog{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;flex:1}
+.tog input{appearance:none;width:48px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none;cursor:pointer;margin:0}
+.tog input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--card);transition:left .15s}
+.tog input:checked{background:var(--acc)}.tog input:checked::after{left:23px}
+.decide{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));margin-top:12px;display:grid;gap:6px}
+</style>
+
+<style>
+.fig{position:relative;height:190px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--ink2);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:var(--ink)}
+.kasse{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-size:.93rem}
+.kasse .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kasse .tot{font-weight:800;border-top:1px solid var(--line);padding-top:4px}
+.grp{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 10px;padding:7px 0;border-top:1px solid var(--line);align-items:center}
+.grp:first-of-type{border-top:0}
+.grp .n{font-size:.93rem;font-weight:600}.grp .n small{color:var(--ink2);font-weight:400}
+.grp .p{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.meter{grid-column:1/-1;height:10px;border-radius:5px;background:var(--sunk);position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:5px;transition:width .25s}
+.meter::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--ink2);opacity:.5}
+.why{grid-column:1/-1;font-size:.82rem;color:var(--ink2)}
+.hh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hh div{background:var(--sunk);border-radius:10px;padding:8px 10px;font-size:.85rem}
+.hh b{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.quote{border-left:4px solid var(--line);padding:4px 0 4px 12px;display:grid;gap:2px}
+.quote q{font-family:var(--serif);font-size:1.08rem;quotes:"„" "“"}
+.quote.good{border-color:var(--acc)}.quote.badq{border-color:var(--red)}
+.quote span{font-size:.82rem;color:var(--ink2);font-weight:600}
+</style>
+
+<style>
+.night{background:light-dark(#10211e,#0a1311);color:#eef5f2;border-radius:18px;padding:22px;display:grid;gap:16px}
+.night h1{font-family:var(--serif);font-size:clamp(1.8rem,5vw,3rem)}
+.night .sub{color:#a9c2bb}
+.poll{height:34px;border-radius:8px;background:#253b36;position:relative;overflow:hidden}
+.poll i{position:absolute;inset:0 auto 0 0;background:#5aa9ff;transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.poll::after{content:"50 %";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed #eef5f2;padding-left:6px;font-size:.8rem;line-height:34px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.night .res .card{background:#18302b;border-color:#2c4a43;color:#eef5f2}
+.stat{background:var(--sunk);border:0}
+.verdict{font-family:var(--serif);font-size:clamp(1.3rem,3.4vw,1.9rem);line-height:1.25}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.78rem;color:var(--ink2)}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+</style>
+
+<script>
+"use strict";
+/* ===== Klimakommission – Rechenmodell (ohne DOM) ===== */
+const YEARS=[2027,2028,2029,2030];
+const START_E=240;            // Mio. t CO2: Verkehr + Gebäude, ungefähr Stand 2024/2026
+const TREND=4;                // Mio. t pro Jahr Rückgang durch bereits beschlossene Maßnahmen
+const YEARS2=[2031,2032,2033,2034];      // zweite Amtszeit (nur Vollversion, nur nach Wiederwahl)
+const ALLYEARS=YEARS.concat(YEARS2);
+const TARGET={2027:230,2028:220,2029:210,2030:200,2031:190,2032:180,2033:170,2034:160};
+const FIXED_IN=20;            // Mrd. € weitere Einnahmen (Emissionshandel Industrie, Zuschuss aus Sondervermögen)
+const FIXED_OUT=12;           // Mrd. € bestehende Verpflichtungen (Bahnsanierung, Industrie, Wasserstoff)
+const START_RESERVE=5;
+const FIXED_IN2=18;           // ab 2031: Sondervermögen läuft aus
+const DIM2=0.8;               // ab 2031: die leichten Einsparungen sind gemacht
+
+const INSTR=[
+ // key, group (für Darstellung), label, type, min,max,step,def, basic(Basisversion?)
+ {k:"P",cat:"Preis",label:"CO₂-Preis",min:55,max:200,step:5,def:60,unit:"€ je Tonne",basic:true,
+  what:"Was Unternehmen zahlen müssen, die Benzin, Diesel, Heizöl oder Erdgas verkaufen. Sie geben den Preis an die Kundschaft weiter.",
+  effect:"Höherer Preis: Tanken und Heizen werden teurer, klimafreundliche Alternativen lohnen sich mehr. Zugleich steigen die Einnahmen der Klima-Kasse. Heute liegt der Preis bei 55 bis 65 €."},
+ {k:"K",cat:"Geld zurückgeben",label:"Klimageld pro Kopf",min:0,max:500,step:10,def:0,unit:"€ im Jahr",basic:true,
+  what:"Jede Person bekommt jedes Jahr einen festen Betrag aus der Klima-Kasse zurück, auch Kinder.",
+  effect:"Gleicht die höheren Preise aus. Wer wenig CO₂ verursacht, hat am Ende sogar ein Plus. Kostet bei 100 € pro Kopf rund 8,4 Mrd. €."},
+ {k:"KS",cat:"Geld zurückgeben",label:"Klimageld sozial staffeln",type:"toggle",def:0,basic:false,
+  what:"Statt alle gleich zu behandeln: Die einkommensschwächere Hälfte bekommt den doppelten Betrag, die andere Hälfte nichts.",
+  effect:"Gleiche Kosten, aber mehr Hilfe für Geringverdienende. Die Mittelschicht geht leer aus."},
+ {k:"S",cat:"Geld zurückgeben",label:"Strompreis senken",min:0,max:15,step:1,def:6,unit:"Mrd. €",basic:true,
+  what:"Der Staat übernimmt einen Teil der Netzentgelte und Steuern auf Strom. Das macht die Bundesregierung derzeit tatsächlich.",
+  effect:"Alle zahlen weniger für Strom, Betriebe besonders. Wärmepumpen und E-Autos werden etwas attraktiver."},
+ {k:"WP",cat:"Fördern",label:"Förderung Heizungstausch",min:0,max:20,step:1,def:8,unit:"Mrd. €",basic:true,
+  what:"Zuschüsse, wenn eine alte Öl- oder Gasheizung durch eine Wärmepumpe oder Fernwärme ersetzt wird.",
+  effect:"Senkt den CO₂-Ausstoß von Jahr zu Jahr stärker, weil jede neue Heizung lange läuft. Hilft vor allem Hausbesitzern."},
+ {k:"O",cat:"Fördern",label:"Bus und Bahn",min:0,max:15,step:1,def:3,unit:"Mrd. €",basic:true,
+  what:"Geld für Deutschlandticket, mehr Busse und neue Verbindungen. Davon profitieren auch Städte wie Hasestadt.",
+  effect:"Mehr Menschen lassen das Auto stehen. Auf dem Land wirkt es langsamer als in der Stadt."},
+ {k:"E",cat:"Fördern",label:"Kaufprämie E-Auto",min:0,max:8,step:1,def:0,unit:"Mrd. €",basic:false,
+  what:"Zuschuss beim Kauf eines Elektroautos.",
+  effect:"Mehr E-Autos auf der Straße. Davon profitieren vor allem Haushalte, die sich ein neues Auto leisten können."},
+ {k:"T",cat:"Regeln",label:"Tempolimit 130 auf Autobahnen",type:"toggle",def:0,basic:true,
+  what:"Höchstgeschwindigkeit auf allen Autobahnen.",
+  effect:"Spart ohne Kosten rund 2 Mio. t CO₂ im Jahr (Schätzungen liegen zwischen 1 und 3). Viele Autofahrer lehnen es ab."},
+ {k:"H",cat:"Regeln",label:"Pflicht zum klimafreundlichen Heizen",type:"toggle",def:0,basic:false,
+  what:"Wer eine kaputte Heizung ersetzt, muss eine klimafreundliche einbauen (z. B. Wärmepumpe).",
+  effect:"Wirkt stark und dauerhaft, ist aber teuer für Hausbesitzer. Ohne hohe Förderung gibt es heftigen Protest."},
+ {k:"D",cat:"Subventionen streichen",label:"Steuervorteil für Diesel abschaffen",type:"toggle",def:0,basic:false,
+  what:"Diesel wird bisher geringer besteuert als Benzin. Der Staat verzichtet dadurch auf rund 8 Mrd. € im Jahr.",
+  effect:"Bringt Geld und senkt den Verbrauch. Trifft Pendler, Handwerk und Landwirtschaft, die viel Diesel fahren."},
+ {k:"PP",cat:"Subventionen streichen",label:"Pendlerpauschale kürzen",type:"toggle",def:0,basic:false,
+  what:"Wer weit zur Arbeit fährt, kann weniger Fahrtkosten von der Steuer absetzen.",
+  effect:"Bringt rund 3 Mrd. € und macht weite Autofahrten unattraktiver. Trifft vor allem Menschen auf dem Land."}
+];
+const DEF={};INSTR.forEach(i=>DEF[i.k]=i.def);
+
+const GROUPS=[
+ {k:"pend",name:"Pendler auf dem Land",w:15,wHase:10,who:"Kai Wessels, 41, fährt täglich 60 km aus dem Emsland zur Arbeit"},
+ {k:"grob",name:"Geringverdiener (Familie Groborz)",w:15,wHase:15,who:"Familie Groborz, Mietwohnung, Gasheizung, älteres Auto"},
+ {k:"jens",name:"Mittelschicht mit Eigenheim (Familie Jensen)",w:15,wHase:12,who:"Familie Jensen, eigenes Haus, Auto, plant Solaranlage"},
+ {k:"rent",name:"Rentnerinnen und Rentner",w:20,wHase:30,who:"Hilde Brandt, 74, aus Hasestadt, Ölheizung, kleine Rente"},
+ {k:"wirt",name:"Handwerk und Industrie",w:10,wHase:10,who:"Handwerksbetrieb aus Hasestadt, 25 Beschäftigte"},
+ {k:"land",name:"Landwirtschaft",w:5,wHase:3,who:"Milchbauer aus dem Umland von Hasestadt"},
+ {k:"jung",name:"Junge Generation",w:20,wHase:20,who:"Mia, 17, Schülersprecherin in Hasestadt"}
+];
+
+const EVENTS={
+ 2027:{title:"Du übernimmst die Klimakommission",text:"Die Bundesregierung hat dich als Abgeordnete bzw. Abgeordneten aus Hasestadt an die Spitze der Klimakommission gesetzt. Verkehr und Gebäude verursachen rund 240 Mio. t CO₂ im Jahr. Bis 2030 sollen es höchstens 200 Mio. t sein. 2030 ist Bundestagswahl.",fx:{}},
+ 2028:{title:"Dürresommer in Niedersachsen",text:"Wochenlang kein Regen: Ernteausfälle, Waldbrände, niedrige Pegel. In Hasestadt wird das Trinkwasser rationiert. Die Landwirtschaft ist schwer getroffen, die junge Generation fordert mehr Tempo beim Klimaschutz.",fx:{land:-8,jung:-4}},
+ 2029:{title:"Energiepreisschock",text:"Krisen im Ausland lassen Gas- und Ölpreise kräftig steigen. Viele Haushalte wissen nicht, wie sie die Heizkosten bezahlen sollen. Wer schon klimafreundlich heizt, ist weniger betroffen.",fx:{grob:-10,rent:-10,pend:-6},cushion:true},
+ 2030:{title:"Wahljahr – und Hasestadt streicht die Buslinie 7",text:"Die Bürgermeisterin von Hasestadt kündigt an: Ohne mehr Geld vom Bund muss die Stadt die Buslinie 7 einstellen. Rentnerinnen, Rentner und Jugendliche wären abgeschnitten. Im Herbst ist Bundestagswahl.",fx:{},bus:true},
+ 2031:{title:"Zweite Amtszeit – die Kasse wird knapp",text:"Du bist wiedergewählt und leitest die Klimakommission weiter. Doch es wird enger: Das Sondervermögen ist aufgebraucht, der Zuschuss sinkt. Und je weniger CO₂ ausgestoßen wird, desto weniger bringt der CO₂-Preis ein. Außerdem sind die leichten Einsparungen gemacht – jede weitere Tonne CO₂ wird mühsamer. Neues Ziel: höchstens 160 Mio. t im Jahr 2034. Dann ist wieder Wahl.",fx:{}},
+ 2032:{title:"Hochwasser an der Hase",text:"Nach tagelangem Starkregen tritt die Hase über die Ufer. In Hasestadt stehen Keller und Betriebe unter Wasser. Der Bund hilft beim Wiederaufbau: 3 Mrd. € kommen dieses Jahr aus der Klima-Kasse. Viele fragen: Tun wir genug gegen den Klimawandel?",fx:{jung:-6,wirt:-4},cost:3,flood:true},
+ 2033:{title:"Krise im Autowerk",text:"Ein großes Autowerk in Niedersachsen meldet Kurzarbeit: Die Nachfrage nach Verbrennern bricht ein, bei E-Autos hängt die Firma hinterher. Tausende Jobs wackeln, auch bei Zulieferern rund um Hasestadt. Wer E-Autos fördert, stützt die Nachfrage.",fx:{wirt:-8,pend:-5},carCrisis:true},
+ 2034:{title:"Wahljahr – und eine Klimaklage aus Hasestadt",text:"Schülerinnen und Schüler aus Hasestadt klagen vor dem Bundesverfassungsgericht: Die Politik tue zu wenig, ihre Freiheit werde in die Zukunft verschoben. Das Urteil fällt kurz vor der Wahl. Ob es dich lobt oder rügt, hängt davon ab, ob du auf Kurs bist.",fx:{},lawsuit:true}
+};
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function hhRelief(S){return S*12;} // € Stromentlastung je Haushalt
+
+/* Haushalte: Netto-Belastung in € und % */
+function households(s){
+  const P=s.P,K=s.K,st=!!s.KS,rel=hhRelief(s.S);
+  const kgG=st?3*2*K:3*K, kgJ=st?0:5*K, kgH=st?2*K:K, kgP=st?0:K*3;
+  const G={name:"Familie Groborz",info:"3 Personen, 39.835 € netto, Mietwohnung, Gas",inc:39835,cost:1153*P/55,back:kgG+rel};
+  const J={name:"Familie Jensen",info:"5 Personen, 67.451 € netto, Eigenheim",inc:67451,cost:1509*P/55,back:kgJ+rel+(s.E>0?150:0)};
+  const H={name:"Hilde Brandt (Hasestadt)",info:"1 Person, 16.800 € Rente, Ölheizung",inc:16800,cost:4.2*P,back:kgH+rel};
+  const Pd={name:"Kai Wessels (Pendler)",info:"3 Personen, 52.000 € netto, 60 km Arbeitsweg",inc:52000,cost:20*P+(s.D?560:0)+(s.PP?400:0),back:kgP+rel};
+  return [G,J,H,Pd].map(h=>{h.net=h.cost-h.back;h.pct=h.net/h.inc*100;return h;});
+}
+
+/* Ein Jahr simulieren. st = Zustand vor dem Jahr {E,S_cum,reserve,y}, s = Beschlüsse */
+function simYear(st,s,year,full){
+  const n=ALLYEARS.indexOf(year)+1, t2=year>=2031;
+  // strukturelle (bleibende) Wirkung dieses Jahres
+  let struct=(t2?DIM2:1)*(0.03*(s.P-60)+0.5*(s.WP-8)+0.35*(s.O-3)+0.45*s.E+0.08*(s.S-6)+(s.H?1.6:0)+(s.D?0.4:0)+(s.PP?0.3:0));
+  const S_cum=st.S_cum+struct;
+  const immediate=0.05*(s.P-60)+(s.T?2:0)+(s.D?0.8:0)+(s.PP?0.6:0);
+  const E=START_E-TREND*n-S_cum-immediate;
+  // Kasse
+  const covered=290*st.E/START_E;
+  const inc={co2:s.P*covered/1000,fix:t2?FIXED_IN2:FIXED_IN,diesel:s.D?8:0,pend:s.PP?3:0};
+  const ev0=EVENTS[year]||{};
+  const out={kg:84*s.K/1000*1,strom:s.S,wp:s.WP,oepnv:s.O,eauto:s.E,fix:FIXED_OUT,extra:ev0.cost||0};
+  const incT=Object.values(inc).reduce((a,b)=>a+b,0),outT=Object.values(out).reduce((a,b)=>a+b,0);
+  const bal=incT-outT,reserve=st.reserve+bal;
+  // Zustimmung
+  const hh=households(s);const [G,J,H,Pd]=hh;
+  const ev=EVENTS[year]||{fx:{}};
+  const onTrack=TARGET[year]-E; // >0 = besser als Ziel
+  const f={}; // Faktoren je Gruppe: [Name, Wert]
+  const add=(g,name,v)=>{if(Math.abs(v)<0.5)return;(f[g]=f[g]||[]).push([name,v]);};
+  // Pendler
+  add("pend","CO₂-Preis",Math.max(-25,-0.25*(s.P-60)));
+  add("pend","Klimageld",(s.KS?0.02:0.045)*s.K);
+  add("pend","Dieselvorteil gestrichen",s.D?-14:0);
+  add("pend","Pendlerpauschale gekürzt",s.PP?-12:0);
+  add("pend","Tempolimit",s.T?-6:0);
+  add("pend","Bus und Bahn",0.5*(s.O-3));
+  add("pend","Kaufprämie E-Auto",1.2*s.E);
+  add("pend","Strompreis",0.5*(s.S-6));
+  // Groborz
+  add("grob","Belastung durch CO₂-Preis",clamp(-8*(G.cost/G.inc*100-1258/39835*100),-25,0));
+  add("grob","Klimageld und Strompreis",clamp(8*((G.back-73)/G.inc*100),-5,20));
+  add("grob","Pflicht zum klimafreundlichen Heizen (Mieterhöhung)",s.H?-3:0);
+  add("grob","Bus und Bahn",0.6*(s.O-3));
+  add("grob","Kaufprämie nur für Wohlhabende",s.E>0?-2:0);
+  // Jensen
+  add("jens","Belastung durch CO₂-Preis",clamp(-8*(J.cost/J.inc*100-1646/67451*100),-25,0));
+  add("jens","Klimageld und Strompreis",clamp(8*((J.back-(s.E>0?150:0)-73)/J.inc*100),-5,20));
+  add("jens","Kaufprämie E-Auto",2*s.E);
+  add("jens","Förderung Heizungstausch",1*(s.WP-8));
+  add("jens","Pflicht zum klimafreundlichen Heizen",s.H?(s.WP>=14?-3:-10):0);
+  add("jens","Kein Klimageld für die Mittelschicht",s.KS&&s.K>0?-4:0);
+  // Rentner
+  add("rent","Belastung durch CO₂-Preis",clamp(-9*(H.cost/H.inc*100-252/16800*100),-25,0));
+  add("rent","Klimageld und Strompreis",clamp(9*((H.back-73)/H.inc*100),-5,20));
+  add("rent","Pflicht zum klimafreundlichen Heizen",s.H?-(12-Math.min(9,0.6*Math.max(0,s.WP-8))):0);
+  add("rent","Bus und Bahn",0.4*(s.O-3));
+  // Wirtschaft
+  add("wirt","CO₂-Preis",-0.2*(s.P-60));
+  add("wirt","Strompreis",2*(s.S-6));
+  add("wirt","Aufträge durch Heizungstausch",0.8*(s.WP-8)+(s.H?3:0));
+  add("wirt","Kaufprämie E-Auto",0.5*s.E);
+  add("wirt","Dieselvorteil gestrichen",s.D?-8:0);
+  // Landwirtschaft
+  add("land","CO₂-Preis",-0.2*(s.P-60));
+  add("land","Dieselvorteil gestrichen",s.D?-25:0);
+  add("land","Strompreis",0.5*(s.S-6));
+  // Junge
+  add("jung","Klimaziel "+(onTrack>=0?"erreicht":"verfehlt"),clamp(1.6*onTrack,-25,15));
+  add("jung","Tempolimit",s.T?5:0);
+  add("jung","Bus und Bahn",1*(s.O-3));
+  add("jung","Dieselvorteil gestrichen",s.D?3:0);
+  // Ereignisse
+  for(const g in ev.fx){let v=ev.fx[g];
+    if(ev.cushion&&(s.K>=100||s.S>=10))v=v/2;
+    if((year===2028||ev.flood)&&g==="jung"&&onTrack>=0)v=0;
+    if(ev.carCrisis&&s.E>=4)v=v/2;
+    add(g,"Ereignis: "+ev.title,v);}
+  if(ev.bus){const v=s.O>=6?4:-8;add("rent","Buslinie 7 in Hasestadt",v);add("jung","Buslinie 7 in Hasestadt",v);}
+  if(ev.lawsuit){add("jung","Urteil zur Klimaklage",onTrack>=0?5:-10);add("jens","Urteil zur Klimaklage",onTrack>=0?2:-3);}
+  const Z={};
+  GROUPS.forEach(g=>{Z[g.k]=clamp(50+(f[g.k]||[]).reduce((a,x)=>a+x[1],0),5,95);});
+  return {E,S_cum,inc,out,incT,outT,bal,reserve,Z,f,hh,onTrack,struct,immediate};
+}
+function approval(Z,key="w"){let a=0,w=0;GROUPS.forEach(g=>{a+=g[key]*Z[g.k];w+=g[key];});return a/w;}
+function startState(){return {E:START_E,S_cum:0,reserve:START_RESERVE};}
+/* Wahl: Zustimmung im Wahljahr zählt 60 %, Durchschnitt der Vorjahre 40 % */
+function election(history,key="w"){
+  const last=history[history.length-1].Z;
+  const avg={};GROUPS.forEach(g=>{avg[g.k]=history.reduce((a,h)=>a+h.Z[g.k],0)/history.length;});
+  const mix={};GROUPS.forEach(g=>{mix[g.k]=0.6*last[g.k]+0.4*avg[g.k];});
+  return {pct:approval(mix,key),mix};
+}
+if(false)module.exports={YEARS,YEARS2,ALLYEARS,START_E,TARGET,INSTR,DEF,GROUPS,EVENTS,simYear,startState,approval,election,households};
+
+{
+const $=s=>document.querySelector(s),app=$("#app");
+const nf=(v,d=0)=>new Intl.NumberFormat("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const sg=(v,d=0)=>(v>0.049?"+":v<-0.049?"−":"")+nf(Math.abs(v),d);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEY="klimakommission-v1";
+let G=null;
+function fresh(mode){return {mode,kuerzel:G?G.kuerzel:"",term:1,yi:0,st:startState(),s:Object.assign({},DEF),hist:[],dec:[],refl:{},refl2:{},done:false};}
+try{const r=localStorage.getItem(KEY);if(r){G=JSON.parse(r);G.term=G.term||1;G.refl2=G.refl2||{};}}catch(e){}
+const T1=()=>G.term===1, termYears=()=>T1()?YEARS:YEARS2, endYear=()=>T1()?2030:2034, firstIdx=()=>T1()?0:4;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G));}catch(e){}};
+const visible=()=>INSTR.filter(i=>G.mode==="voll"||i.basic);
+const fmtI=(i,v)=>i.type==="toggle"?(v?"an":"aus"):nf(v)+" "+i.unit;
+const go=fn=>{app.innerHTML="";fn();scrollTo({top:0,behavior:reduce?"auto":"smooth"});};
+
+/* ---------- Start ---------- */
+function viewStart(){
+  const resume=G&&!G.done&&G.hist.length>0;
+  const mode=G?G.mode:"basis";
+  app.innerHTML=`<section class="start">
+   <p class="kicker">Politik-Wirtschaft · Wohlstand und Klimaschutz</p>
+   <h1>Klimakommission</h1>
+   <p class="lede">Du kennst Hasestadt schon aus der Kämmerei. Jetzt sitzt du für Hasestadt im Bundestag und leitest die Klimakommission. Vier Jahre, vier Beschlüsse – dann ist Wahl.</p>
+   <div class="goals">
+     <div class="card goal"><h3>Ziel 1: Klimaziel 2030</h3><p>Verkehr und Gebäude stoßen heute rund 240 Mio. t CO₂ im Jahr aus. 2030 dürfen es höchstens <b>200 Mio. t</b> sein.</p></div>
+     <div class="card goal vote"><h3>Ziel 2: Wiederwahl 2030</h3><p>Bei der Wahl brauchst du mindestens <b>50 % Zustimmung</b>. Sieben Gruppen entscheiden, und sie erinnern sich auch an die Jahre davor.</p></div>
+   </div>
+   <div class="card"><b>Vier mögliche Ausgänge</b>
+     <div class="outcomes"><div>✓ Klima · ✓ Wahl</div><div>✓ Klima · ✗ Wahl</div><div>✗ Klima · ✓ Wahl</div><div>✗ Klima · ✗ Wahl</div></div>
+     <p class="sub small" style="margin-top:8px">Beschlüsse wirken weiter: Wer früh handelt, hat später mehr davon. Die Zahlen sind gerundete Größenordnungen aus einem vereinfachten Modell, keine Vorhersage.</p></div>
+   <div><b>Version wählen</b><div class="mode" id="mode" style="margin-top:6px">
+     <button type="button" data-m="basis" aria-pressed="${mode==="basis"}"><b>Basisversion</b><span class="sub small">6 Stellschrauben, gut für den Unterricht</span></button>
+     <button type="button" data-m="voll" aria-pressed="${mode==="voll"}"><b>Vollversion</b><span class="sub small">11 Stellschrauben mit Klimageld-Staffel, Diesel, Pendlerpauschale und Heizungspflicht. Wer wiedergewählt wird, regiert eine zweite Amtszeit bis 2034.</span></button></div></div>
+   <form id="sf" style="display:grid;gap:6px;max-width:420px"><label for="kz"><b>Dein Kürzel</b> <span class="sub">(kein voller Name)</span></label>
+     <input type="text" id="kz" maxlength="20" autocomplete="off" value="${esc(G?G.kuerzel:"")}">
+     <div class="row" style="margin-top:6px"><button class="btn solid" type="submit" id="go">${resume?"Weiterspielen":"Kommission übernehmen"}</button>
+     ${resume?'<button class="btn quiet" type="button" id="new">Neu beginnen</button>':""}</div></form></section>`;
+  let m=mode;
+  app.querySelectorAll("#mode button").forEach(b=>b.addEventListener("click",()=>{m=b.dataset.m;app.querySelectorAll("#mode button").forEach(x=>x.setAttribute("aria-pressed",x===b));}));
+  $("#sf").addEventListener("submit",e=>{e.preventDefault();const kz=$("#kz").value.trim();
+    if(!resume||(G.mode!==m)){G=fresh(m);}G.kuerzel=kz;save();go(G.done?viewNight:viewYear);});
+  const n=$("#new");if(n)n.addEventListener("click",()=>{G=fresh(m);G.kuerzel=$("#kz").value.trim();save();go(viewYear);});
+}
+
+/* ---------- Jahr ---------- */
+const year=()=>ALLYEARS[G.yi];
+function preview(){return simYear(G.st,G.s,year(),G.mode==="voll");}
+function viewYear(){
+  const y=year(),ev=EVENTS[y];
+  let pult="",lastCat="";
+  visible().forEach(i=>{
+    if(i.cat!==lastCat){pult+=`<div class="cat">${esc(i.cat)}</div>`;lastCat=i.cat;}
+    const id="i-"+i.k;
+    const ctl=i.type==="toggle"
+      ?`<div class="ph"><label class="tog"><input type="checkbox" id="${id}" ${G.s[i.k]?"checked":""}>${esc(i.label)}</label><button class="q" type="button" aria-expanded="false" aria-controls="${id}-x" aria-label="Erklärung: ${esc(i.label)}">?</button></div>`
+      :`<div class="ph"><label for="${id}">${esc(i.label)}</label><output id="${id}-o"></output><button class="q" type="button" aria-expanded="false" aria-controls="${id}-x" aria-label="Erklärung: ${esc(i.label)}">?</button></div>
+        <input type="range" id="${id}" min="${i.min}" max="${i.max}" step="${i.step}" value="${G.s[i.k]}">`;
+    pult+=`<div class="param">${ctl}<div class="info" id="${id}-x" hidden><p><b>Was ist das?</b> ${esc(i.what)}</p><p><b>Wirkung:</b> ${esc(i.effect)}</p></div></div>`;
+  });
+  app.innerHTML=`<div class="bar" id="bar"><div class="yr">${y}</div>
+     <div class="gauge"><span>CO₂ ${y} (Ziel ${TARGET[y]})</span><b id="gE"></b></div>
+     <div class="gauge"><span>Klima-Kasse danach</span><b id="gK"></b></div>
+     <div class="gauge"><span>Umfrage (Wahl ${endYear()}: 50 %)</span><b id="gU"></b></div></div>
+   <section class="event"><span class="k">Lage im Jahr ${y} · ${T1()?"":"Zweite Amtszeit · "}Jahr ${G.yi-firstIdx()+1} von 4</span><h2>${esc(ev.title)}</h2><p>${esc(ev.text)}</p></section>
+   <div class="grid">
+    <section class="card"><h2 style="font-size:1.25rem;margin-bottom:10px">Deine Beschlüsse für ${y}</h2>${pult}
+      <div class="decide"><p class="small" id="hint"></p>
+       <div class="row"><button class="btn solid" type="button" id="dec">Beschluss für ${y} fassen</button><button class="btn quiet" type="button" id="rst">Wie im Vorjahr</button></div></div></section>
+    <aside class="side" style="display:grid;gap:14px">
+      <section class="card"><h3 style="font-size:1.05rem">CO₂-Ausstoß Verkehr und Gebäude</h3><div class="fig" id="fig"><svg id="svg" role="img" aria-label="Verlauf des CO₂-Ausstoßes gegen den Zielpfad"></svg></div>
+        <div class="legend"><span><i style="background:var(--ink2);height:2px;border-top:2px dashed var(--ink2)"></i>Zielpfad</span><span><i style="background:var(--acc)"></i>dein Verlauf</span><span><i style="background:var(--amber)"></i>Vorschau ${y}</span></div></section>
+      <section class="card"><h3 style="font-size:1.05rem;margin-bottom:6px">Klima-Kasse ${y} (Mrd. €)</h3><div class="kasse" id="kasse"></div></section>
+      <section class="card"><h3 style="font-size:1.05rem;margin-bottom:4px">Zustimmung der Gruppen</h3><div id="grp"></div></section>
+      <section class="card"><h3 style="font-size:1.05rem;margin-bottom:6px">Was es für Haushalte bedeutet (pro Jahr)</h3><div class="hh" id="hh"></div>
+        <p class="sub small" style="margin-top:6px">Mehrkosten durch den CO₂-Preis minus Klimageld und Strompreisentlastung. Plus heißt: Der Haushalt zahlt drauf.</p></section>
+    </aside></div>`;
+  visible().forEach(i=>{const el=document.getElementById("i-"+i.k);
+    el.addEventListener(i.type==="toggle"?"change":"input",()=>{G.s[i.k]=i.type==="toggle"?(el.checked?1:0):parseFloat(el.value);save();update();});
+    const q=el.closest(".param").querySelector(".q"),x=document.getElementById("i-"+i.k+"-x");
+    q.addEventListener("click",()=>{const o=q.getAttribute("aria-expanded")==="true";q.setAttribute("aria-expanded",!o);x.hidden=o;});});
+  $("#dec").addEventListener("click",decide);
+  $("#rst").addEventListener("click",()=>{G.s=Object.assign({},G.dec.length?G.dec[G.dec.length-1]:DEF);save();go(viewYear);});
+  new ResizeObserver(()=>drawChart(preview())).observe($("#fig"));
+  update();
+}
+function update(){
+  const r=preview(),y=year();
+  visible().forEach(i=>{if(i.type==="toggle")return;const el=document.getElementById("i-"+i.k);
+    el.style.setProperty("--p",((G.s[i.k]-i.min)/(i.max-i.min)*100)+"%");document.getElementById("i-"+i.k+"-o").textContent=fmtI(i,G.s[i.k]);});
+  const gE=$("#gE");gE.textContent=nf(r.E,1)+" Mio. t";gE.className=r.E<=TARGET[y]?"ok":"bad";
+  const gK=$("#gK");gK.textContent=sg(r.reserve,1)+" Mrd. €";gK.className=r.reserve>=0?"":"bad";
+  const ap=approval(r.Z),gU=$("#gU");gU.textContent=nf(ap,0)+" %";gU.className=ap>=50?"ok":"bad";
+  // Kasse
+  const rows=[["Einnahmen aus dem CO₂-Preis",r.inc.co2],["Weitere Einnahmen (Industrie-Emissionshandel, Zuschuss)",r.inc.fix]];
+  if(r.inc.diesel)rows.push(["Gestrichener Dieselvorteil",r.inc.diesel]);if(r.inc.pend)rows.push(["Gekürzte Pendlerpauschale",r.inc.pend]);
+  const outs=[["Klimageld",r.out.kg],["Strompreis senken",r.out.strom],["Heizungstausch",r.out.wp],["Bus und Bahn",r.out.oepnv],["Kaufprämie E-Auto",r.out.eauto],["Bestehende Verpflichtungen (Bahn, Industrie)",r.out.fix],["Wiederaufbau nach dem Hochwasser",r.out.extra]].filter(x=>x[1]>0);
+  $("#kasse").innerHTML=rows.map(x=>`<span>${esc(x[0])}</span><span class="v">+${nf(x[1],1)}</span>`).join("")
+   +outs.map(x=>`<span>${esc(x[0])}</span><span class="v">−${nf(x[1],1)}</span>`).join("")
+   +`<span class="tot">Jahresergebnis</span><span class="v tot ${r.bal>=0?"":"bad"}">${sg(r.bal,1)}</span><span>Rücklage aus den Vorjahren</span><span class="v">${nf(G.st.reserve,1)}</span>`
+   +`<span class="tot">Kasse nach dem Beschluss</span><span class="v tot ${r.reserve>=0?"ok":"bad"}">${sg(r.reserve,1)}</span>`;
+  // Gruppen
+  $("#grp").innerHTML=GROUPS.map(g=>{const z=r.Z[g.k],col=z>=55?"var(--acc)":z>=45?"var(--amber)":"var(--red)";
+    const fs=(r.f[g.k]||[]).slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,2).map(x=>(x[1]>0?"freut sich: ":"ärgert sich: ")+x[0]).join(" · ");
+    return `<div class="grp"><span class="n">${esc(g.name)} <small>${g.w} % der Wähler</small></span><span class="p">${nf(z)}</span><div class="meter"><i style="width:${z}%;background:${col}"></i></div>${fs?`<span class="why">${esc(fs)}</span>`:""}</div>`;}).join("");
+  $("#hh").innerHTML=r.hh.map(h=>`<div><span>${esc(h.name)}</span><b class="${h.net>0?"bad":"ok"}">${sg(h.net)} €</b><span class="sub">${sg(h.pct,1)} % des Einkommens</span></div>`).join("");
+  const hint=$("#hint"),dec=$("#dec");
+  if(r.reserve<0){dec.disabled=true;hint.innerHTML=`<span class="bad">Die Klima-Kasse wäre mit ${nf(-r.reserve,1)} Mrd. € im Minus. Das Finanzministerium stoppt den Beschluss: mehr einnehmen oder weniger ausgeben.</span>`;}
+  else{dec.disabled=false;hint.textContent=(r.E<=TARGET[y]?"Auf Kurs zum Klimaziel. ":"Noch nicht auf Kurs zum Klimaziel. ")+(ap>=50?"Die Umfrage sieht dich vorn.":"In der Umfrage liegst du hinten.");}
+  drawChart(r);
+}
+function drawChart(r){
+  const s=$("#svg");if(!s)return;const W=s.clientWidth||320,H=s.clientHeight||190,pl=40,pr=12,pt=10,pb=24;
+  const yrs=T1()?YEARS:ALLYEARS,last=yrs[yrs.length-1];
+  const xs=[2026,...yrs],x=y=>pl+(y-2026)/(last-2026)*(W-pl-pr),lo=T1()?180:140,hi=245,yv=v=>pt+(hi-Math.max(lo,Math.min(hi,v)))/(hi-lo)*(H-pt-pb);
+  const tgt=[[2026,START_E],...yrs.map(y=>[y,TARGET[y]])];
+  const mine=[[2026,START_E],...G.hist.map((h,i)=>[ALLYEARS[i],h.E])];
+  const pv=[mine[mine.length-1],[year(),r.E]];
+  const path=a=>a.map((p,i)=>(i?"L":"M")+x(p[0]).toFixed(1)+" "+yv(p[1]).toFixed(1)).join(" ");
+  let g="";(T1()?[190,200,210,220,230,240]:[150,170,190,210,230]).forEach(v=>{g+=`<line x1="${pl}" x2="${W-pr}" y1="${yv(v)}" y2="${yv(v)}" stroke="var(--line)" stroke-width="1"/>`;if(W>380||v%20===(T1()?0:10))g+=`<text x="${pl-6}" y="${yv(v)+4}" text-anchor="end" font-size="11" fill="var(--ink2)">${v}</text>`;});
+  xs.forEach(y=>{if(!T1()&&W<=380&&y%2)return;g+=`<text x="${x(y)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--ink2)">${W>380?y:"’"+String(y).slice(2)}</text>`;});
+  g+=`<path d="${path(tgt)}" fill="none" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g+=`<path d="${path(mine)}" fill="none" stroke="var(--acc)" stroke-width="3"/>`;
+  if(!G.done)g+=`<path d="${path(pv)}" fill="none" stroke="var(--amber)" stroke-width="3" stroke-dasharray="2 3"/><circle cx="${x(year())}" cy="${yv(r.E)}" r="5" fill="var(--amber)"/>`;
+  mine.slice(1).forEach(p=>{g+=`<circle cx="${x(p[0])}" cy="${yv(p[1])}" r="4" fill="var(--acc)"/>`;});
+  s.innerHTML=g;
+}
+function decide(){
+  const r=preview(),y=year();
+  G.hist.push(r);G.dec.push(Object.assign({},G.s));G.st={E:r.E,S_cum:r.S_cum,reserve:r.reserve};save();
+  go(viewReport);
+}
+
+/* ---------- Jahresbilanz ---------- */
+const QUOTES={
+ pend:["Endlich denkt mal jemand an uns auf dem Land.","Na ja, damit kann ich leben.","Ich fahre 60 Kilometer zur Arbeit. Einen Bus gibt es bei uns nicht. Wer bezahlt mir das?"],
+ grob:["Das Klimageld hilft uns wirklich durch den Monat.","Es wird nicht leichter, aber es geht.","Wir sparen schon, wo wir können. Jetzt wird alles noch teurer."],
+ jens:["Mit der Förderung lohnt sich die Wärmepumpe für uns endlich.","Für uns hält sich das die Waage.","Wir zahlen und zahlen und bekommen nichts zurück."],
+ rent:["Ich hätte nicht gedacht, dass die in Berlin an uns Alte denken.","Ich komme gerade so hin.","Meine Ölheizung wird immer teurer. Von meiner kleinen Rente geht das nicht."],
+ wirt:["Volle Auftragsbücher – so kann es weitergehen.","Wir warten ab.","Die Kosten steigen, die Kunden springen ab."],
+ land:["Das können wir mittragen.","Wir beobachten das genau.","Ohne bezahlbaren Diesel stehen unsere Traktoren still."],
+ jung:["Endlich wird gehandelt. Das ist auch unsere Zukunft.","Das reicht noch nicht, aber es ist ein Anfang.","Ihr verspielt unsere Zukunft. Wir merken uns das bei der Wahl."]};
+function quoteOf(g,z){return QUOTES[g][z>=60?0:z>=42?1:2];}
+function viewReport(){
+  const i=G.hist.length-1,r=G.hist[i],y=ALLYEARS[i],prev=i?G.hist[i-1].Z:null,ap=approval(r.Z);
+  const ranked=GROUPS.slice().sort((a,b)=>Math.abs(r.Z[b.k]-50)-Math.abs(r.Z[a.k]-50)).slice(0,3);
+  const last=y===endYear();
+  app.innerHTML=`<section class="card" style="display:grid;gap:14px">
+    <span class="chip">Jahresbilanz ${y}</span>
+    <h1 style="font-family:var(--serif);font-size:clamp(1.6rem,4vw,2.4rem)">${r.E<=TARGET[y]?"Auf Kurs":"Hinter dem Zielpfad"} – ${ap>=50?"und die Umfrage sieht dich vorn":"und die Umfrage sieht dich hinten"}</h1>
+    <div class="res" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <div class="card stat"><span class="sub small">CO₂ ${y}</span><b style="display:block;font-size:1.5rem" class="${r.E<=TARGET[y]?"ok":"bad"}">${nf(r.E,1)} Mio. t</b><span class="small">Zielpfad: ${TARGET[y]} Mio. t</span></div>
+      <div class="card stat"><span class="sub small">Umfrage</span><b style="display:block;font-size:1.5rem" class="${ap>=50?"ok":"bad"}">${nf(ap)} %</b><span class="small">Bei der Wahl ${endYear()} zählen auch die Vorjahre${T1()?"":" dieser Amtszeit"}.</span></div>
+      <div class="card stat"><span class="sub small">Klima-Kasse</span><b style="display:block;font-size:1.5rem">${nf(r.reserve,1)} Mrd. €</b><span class="small">Rücklage für die nächsten Jahre</span></div></div>
+    <h2 style="font-size:1.15rem">Stimmen aus dem Land</h2>
+    ${ranked.map(g=>{const z=r.Z[g.k];return `<div class="quote ${z>=55?"good":z<45?"badq":""}"><q>${esc(quoteOf(g.k,z))}</q><span>${esc(g.who)} · Zustimmung ${nf(z)}${prev?" ("+sg(z-prev[g.k])+")":""}</span></div>`;}).join("")}
+    <div class="row"><button class="btn solid" type="button" id="nx">${last?"Zum Wahlabend":"Weiter ins Jahr "+ALLYEARS[i+1]}</button></div></section>`;
+  $("#nx").addEventListener("click",()=>{if(last){G.done=true;save();go(viewNight);}else{G.yi++;save();go(viewYear);}});
+}
+
+/* ---------- Wahlabend ---------- */
+function outcome(term){const t=term||G.term,h=t===1?G.hist.slice(0,4):G.hist.slice(4,8),ey=t===1?2030:2034,E=h[3].E;
+  const el=election(h),eh=election(h,"wHase");return {term:t,ey,el,eh,E,tgt:TARGET[ey],clim:E<=TARGET[ey],win:el.pct>=50};}
+const VERDICT={
+ "11":"Du hast beides geschafft: Das Klimaziel ist erreicht, und die Mehrheit hat dich wiedergewählt. Wie ist dir das gelungen – und wer hat trotzdem dafür bezahlt?",
+ "10":"Das Klimaziel ist erreicht, aber die Wahl ist verloren. Deine Nachfolger könnten vieles zurückdrehen. War es den Preis wert?",
+ "01":"Du bist wiedergewählt, aber das Klimaziel ist verfehlt. Die Folgen des Klimawandels werden teurer, je länger gewartet wird. Hast du auf Kosten der Zukunft gewonnen?",
+ "00":"Weder Klimaziel noch Wiederwahl. Woran ist es gescheitert: am Mut, am Geld oder daran, wen du verärgert hast?"};
+const VERDICT2={
+ "11":"Zwei Amtszeiten, und auch das strengere Ziel ist geschafft – obwohl die Kasse knapper und jede Tonne CO₂ mühsamer wurde. Was hast du in der zweiten Amtszeit anders gemacht?",
+ "10":"Das strengere Klimaziel ist erreicht, aber nach acht Jahren ist die Mehrheit weg. Lag es an den Kosten, an den Ereignissen oder an einer Gruppe, die du verloren hast?",
+ "01":"Wiedergewählt – aber das Ziel für 2034 ist verfehlt. Bis 2045 soll Deutschland klimaneutral sein. Wie soll das jetzt noch gehen?",
+ "00":"Nach acht Jahren weder Klimaziel noch Mehrheit. War die zweite Amtszeit schwerer als die erste? Woran lag das?"};
+const REFL1=[["a","Welche Gruppe hast du am meisten verärgert – und warum hast du das in Kauf genommen?"],["b","Welche Maßnahme war für dich die wichtigste? Begründe."],["c","Ist dein Klimapaket gerecht? Denk an Familie Groborz, Familie Jensen und Hilde Brandt."]];
+const REFL2=[["a","Was hast du in der zweiten Amtszeit anders gemacht als in der ersten – und warum?"],["b","Je weniger CO₂, desto weniger Einnahmen aus dem CO₂-Preis. Wie bist du mit diesem Problem umgegangen?"],["c","Ist dein Klimapaket nach acht Jahren gerecht? Denk an Familie Groborz, Familie Jensen, Hilde Brandt und Kai Wessels."]];
+function pkRows(from,to){return G.dec.slice(from,to).map((s,j)=>{const i=from+j;return `<tr><td>${ALLYEARS[i]}</td><td>${visible().filter(x=>s[x.k]!==DEF[x.k]).map(x=>esc(x.label)+": "+esc(fmtI(x,s[x.k]))).join("<br>")||"keine Änderung"}</td><td class="n">${nf(G.hist[i].E,1)}</td></tr>`;}).join("");}
+function viewNight(){
+  const o=outcome(),code=(o.clim?"1":"0")+(o.win?"1":"0"),t2=o.term===2,refl=t2?G.refl2:G.refl,Q=t2?REFL2:REFL1;
+  const o1=t2?outcome(1):null;
+  const groups=GROUPS.map(g=>`<tr><td>${esc(g.name)}</td><td class="n">${g.w} %</td><td class="n">${nf(o.el.mix[g.k])}</td></tr>`).join("");
+  let next="";
+  if(!t2&&G.mode==="voll"&&o.win)next=`<section class="card" style="margin-top:16px;display:grid;gap:10px;border-color:var(--acc)"><h2 style="font-size:1.25rem">Profi-Runde: zweite Amtszeit 2031–2034</h2>
+     <p>Du bist wiedergewählt und darfst weitermachen. Neues Klimaziel: <b>höchstens 160 Mio. t im Jahr 2034</b>. 2034 ist wieder Wahl. Achtung: Die Kasse wird knapper, und die leichten Einsparungen sind gemacht.</p>
+     <p class="sub small">Beantworte vorher die drei Fragen unten – sie gehören zur ersten Amtszeit.</p>
+     <div class="row"><button class="btn solid" type="button" id="term2">Zweite Amtszeit beginnen</button></div></section>`;
+  else if(!t2&&G.mode==="voll")next=`<section class="card" style="margin-top:16px"><p><b>Keine zweite Amtszeit.</b> Nur wer wiedergewählt wird, darf bis 2034 weiterregieren. Mit „Neue Amtszeit“ kannst du es noch einmal von vorn versuchen.</p></section>`;
+  const both=t2?`<div class="card"><span class="sub small">Erste Amtszeit (2030)</span><b style="display:block;font-size:1.1rem">${o1.clim?"✓":"✗"} Klima ${nf(o1.E,1)} Mio. t · ✓ Wahl ${nf(o1.el.pct,1)} %</b></div>`:"";
+  app.innerHTML=`<section class="night">
+    <span class="sub">Wahlabend ${o.ey} · Hochrechnung${t2?" · Ende der zweiten Amtszeit":""}</span>
+    <h1>${o.win?"Wiedergewählt!":"Abgewählt."} ${o.clim?"Klimaziel erreicht.":"Klimaziel verfehlt."}</h1>
+    <div><div class="poll"><i id="pb" style="width:0%"></i></div><p class="sub small" style="margin-top:4px">Zustimmung bundesweit: <b style="color:#eef5f2">${nf(o.el.pct,1)} %</b> · im Wahlkreis Hasestadt: <b style="color:#eef5f2">${nf(o.eh.pct,1)} %</b> (dort zählen Rentnerinnen und Rentner mehr)</p></div>
+    <div class="res">
+      <div class="card"><span class="sub small">Klimabilanz ${o.ey}</span><b style="display:block;font-size:1.6rem">${nf(o.E,1)} Mio. t</b><span class="small">Ziel: höchstens ${o.tgt} Mio. t · ${o.clim?"erreicht":"um "+nf(o.E-o.tgt,1)+" Mio. t verfehlt"}</span></div>
+      <div class="card"><span class="sub small">Wahl ${o.ey}</span><b style="display:block;font-size:1.6rem">${nf(o.el.pct,1)} %</b><span class="small">nötig: 50 % · ${o.win?"Mehrheit":"keine Mehrheit"}</span></div>${both}</div>
+    <p class="verdict">${(t2?VERDICT2:VERDICT)[code]}</p></section>
+   ${next}
+   <section class="card" style="margin-top:16px;display:grid;gap:12px"><h2 style="font-size:1.25rem">So haben die Gruppen ${o.ey} gewählt</h2>
+    <div class="scroll"><table><thead><tr><th>Gruppe</th><th>Anteil</th><th>Zustimmung</th></tr></thead><tbody>${groups}</tbody></table></div>
+    <h2 style="font-size:1.25rem">Dein Klimapaket</h2>
+    <div class="scroll"><table><thead><tr><th>Jahr</th><th>Beschlüsse (Abweichungen vom Ausgangsstand)</th><th>CO₂</th></tr></thead><tbody>${pkRows(0,t2?8:4)}</tbody></table></div></section>
+   <section class="card" style="margin-top:16px;display:grid;gap:10px"><h2 style="font-size:1.25rem">Für die Diskussion in der nächsten Stunde</h2>
+    ${Q.map(([k,t])=>`<label for="r${k}"><b>${t}</b></label><textarea id="r${k}">${esc(refl[k]||"")}</textarea>`).join("")}
+    <div class="row"><button class="btn solid" type="button" id="cp">Ergebnis kopieren</button><button class="btn quiet" type="button" id="again">Neue Amtszeit</button></div>
+    <textarea id="out" readonly hidden aria-label="Ergebnis zum Kopieren" style="min-height:200px"></textarea>
+    <p class="sub small">Füge den Text in die IServ-Aufgabe ein. Deine Eingaben bleiben nur in diesem Browser gespeichert.</p></section>`;
+  requestAnimationFrame(()=>{$("#pb").style.width=Math.min(100,o.el.pct)+"%";});
+  Q.forEach(([k])=>$("#r"+k).addEventListener("input",e=>{refl[k]=e.target.value;save();}));
+  $("#cp").addEventListener("click",async()=>{const t=exportText(),out=$("#out");out.hidden=false;out.value=t;
+    try{await navigator.clipboard.writeText(t);$("#cp").textContent="Kopiert";}catch(e){out.select();$("#cp").textContent="Markiert – jetzt kopieren";}});
+  $("#again").addEventListener("click",()=>{const m=G.mode,kz=G.kuerzel;G=fresh(m);G.kuerzel=kz;save();go(viewYear);});
+  const t2b=$("#term2");if(t2b)t2b.addEventListener("click",()=>{G.term=2;G.done=false;G.yi=4;G.s=Object.assign({},G.dec[3]);save();go(viewYear);});
+}
+function exportText(){
+  const lines=(from,to)=>G.dec.slice(from,to).map((s,j)=>ALLYEARS[from+j]+": "+(visible().filter(x=>s[x.k]!==DEF[x.k]).map(x=>x.label+" "+fmtI(x,s[x.k])).join("; ")||"keine Änderung")).join("\n")+"\n";
+  const head=o=>"Klimaziel "+o.ey+": "+(o.clim?"erreicht":"verfehlt")+" ("+nf(o.E,1)+" Mio. t, Ziel "+o.tgt+")\nWahl "+o.ey+": "+(o.win?"gewonnen":"verloren")+" ("+nf(o.el.pct,1)+" %, Hasestadt "+nf(o.eh.pct,1)+" %)\n";
+  const o1=outcome(1);
+  let t="Klimakommission – Ergebnis\nKürzel: "+(G.kuerzel||"–")+" · "+(G.mode==="voll"?"Vollversion":"Basisversion")+"\n\n";
+  t+=(G.term===2?"ERSTE AMTSZEIT 2027–2030\n":"")+head(o1)+"\nKlimapaket:\n"+lines(0,4);
+  t+="\nZustimmung bei der Wahl 2030:\n"+GROUPS.map(g=>"  "+g.name+": "+nf(o1.el.mix[g.k])).join("\n")+"\n";
+  t+="\n1. Am meisten verärgert: "+(G.refl.a||"–")+"\n2. Wichtigste Maßnahme: "+(G.refl.b||"–")+"\n3. Gerecht? "+(G.refl.c||"–")+"\n";
+  if(G.term===2&&G.hist.length===8){const o2=outcome(2);
+    t+="\nZWEITE AMTSZEIT 2031–2034\n"+head(o2)+"\nKlimapaket:\n"+lines(4,8);
+    t+="\nZustimmung bei der Wahl 2034:\n"+GROUPS.map(g=>"  "+g.name+": "+nf(o2.el.mix[g.k])).join("\n")+"\n";
+    t+="\n1. Anders gemacht: "+(G.refl2.a||"–")+"\n2. Sinkende CO₂-Einnahmen: "+(G.refl2.b||"–")+"\n3. Gerecht nach acht Jahren? "+(G.refl2.c||"–")+"\n";}
+  return t;
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({G}));
+if(hot&&hot.data&&hot.data.G)G=hot.data.G;
+viewStart();
+}
+</script>
+</body>
+</html>
